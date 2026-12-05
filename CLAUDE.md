@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code when working with this repository.
 
+## Shared standards (read first)
+
+@../exploring_standards/core.md
+@../exploring_standards/sites/computer_science.md
+
+These imports load the estate standards from the private `exploring_standards`
+repo, cloned beside this one. If they didn't load (not cloned on this machine),
+run `gh repo clone bradpenney/exploring_standards ../exploring_standards` before
+writing anything. The standards win over older wording in this file; `core.md`
+says which detail file to read for each kind of work (figures: `figures.md`).
+
 ## Repository Overview
 
 **Exploring Computer Science** teaches CS theory to working engineers. It transforms raw lecture notes from university CS coursework into structured, teaching-focused articles that bridge the gap between practical engineering experience and formal computer science theory.
@@ -12,136 +23,10 @@ This file provides guidance to Claude Code when working with this repository.
 
 The site serves as a teaching tool, portfolio, and personal reference for engineers filling CS knowledge gaps.
 
-## Critical Persona Insight
+## Audience
 
-**IMPORTANT**: This site has a unique audience assumption that sets it apart from typical CS educational content:
-
-### The Persona: Working Engineer Learning CS Theory
-
-**Who they are:**
-- Back-end engineer / platform engineer / software developer
-- Writes production code daily (Python, Go, Java, JavaScript, etc.)
-- Has real-world experience shipping features and debugging production issues
-- **Lacks formal CS training** and wants to fill that gap
-- May be self-taught, bootcamp graduate, or career changer
-- Taking university CS coursework while working full-time
-
-**What they already know:**
-- How to write code and ship features
-- Git, testing, deployment, CI/CD, production concerns
-- Frameworks, libraries, and tools of their trade
-- How to debug issues and read stack traces
-- Code patterns and best practices from experience
-
-**What they want to learn:**
-- The CS theory behind the tools they use daily
-- Why some algorithms are faster than others
-- Theoretical limits of computation (halting problem, complexity classes)
-- How compilers, interpreters, and parsers actually work
-- The math and formal definitions underlying their work
-- How to answer theory questions in technical interviews
-
-**What they DON'T need:**
-- "Hello World" tutorials
-- Basic programming concepts (they already code)
-- Overly academic explanations disconnected from practice
-- Theory without practical relevance
-- Formal definitions and mathematical proofs (save for Mastery tier)
-- Rote interview summaries that restate what the article already covered — TIC questions must surface non-obvious insights, cross-topic connections, or common misconceptions not made explicit in the article body
-
-**Teaching approach:**
-- **Ground theory in practice**: Connect every CS concept to real-world engineering problems
-- **Start with their experience**: Open with a scenario they've encountered, THEN introduce the theory
-- **Bridge the gap**: They know HOW things work practically—teach them WHY theoretically
-- **Provide context**: Show where they've already used this concept without knowing the formal theory
-- **Make it relevant**: Explain why understanding this theory makes them better engineers
-- **Stay sharp — punchy beats thorough**: Every sentence should earn its place. Long articles lose readers. A 700-line article that a working engineer actually reads cover-to-cover delivers more value than a 1,400-line article they skim and abandon. When in doubt, cut. If a section doesn't clearly serve the article's core purpose, remove it — don't pad.
-- **Cross-link, don't cram**: When a concept touches adjacent topics (data structures, sorting algorithms, etc.), link to the future article rather than covering it inline. Articles should be focused and tight, not encyclopedic.
-- **Concept checks are not the persona's style**: Avoid scattering "Concept Check" or quiz-style exercises throughout an article — this reads like a textbook, not an engineering reference. A few practice problems at the end is the right pattern. The persona reads to learn, not to be tested at every step.
-
-### Article Opening Patterns
-
-Every article should follow this pattern:
-
-**❌ Don't start with abstract theory:**
-```markdown
-# Recursion
-
-Recursion is when a function calls itself...
-```
-
-**✅ Start with their experience, then theory:**
-```markdown
-# Recursion: The Art of Self-Reference
-
-You've written recursive functions in Python. You know they work. But when your colleague asked "Why recursion instead of a loop here?" you couldn't quite articulate it beyond "it felt cleaner."
-
-**This is the theory you were missing.**
-
-Recursion isn't just a coding trick—it's a fundamental computational pattern that's been around since before programming languages existed. Understanding the CS theory behind it will make you better at recognizing when to use it (and when not to).
-```
-
-**⚠️ Watch the formula, not just the topic (2026-07-28):** "You've done X" / "You've seen Y" asserts the *reader's own history* — a bet that fails every time someone in the audience didn't do that exact thing, and it reads as alienating when it misses, not just inaccurate. Prefer grounding the hook in the **practice or phenomenon itself**, stated as a fact about production/the field, not a claim about this specific reader's past:
-
-**Better — describe the practice, not the reader's biography:**
-```markdown
-In production, setting a memory limit — `resources.limits.memory: 512Mi` on a container, `-Xmx2g` on a JVM flag — is one of the most routine configuration steps there is, and one of the least understood. Cross it, and the process doesn't slow down; it gets killed outright, on the spot.
-```
-
-This is still concrete and scenario-driven (the persona rule isn't relaxed — no abstract theory-first openings), it just doesn't gamble on the reader's personal history to land. The `"Where You Might Have Seen This"` section immediately below is where individual, hedged ("might have") examples belong — the opening hook itself should be true regardless of which of those the reader has personally hit.
-
-### Required Sections for Persona
-
-1. **Opening with real-world context** - Start with a scenario they've experienced
-2. **"Where You Might Have Seen This"** section - Connect theory to their daily work:
-   - Stacks → "Every exception stacktrace you've debugged"
-   - Trees → "Your JSON responses, your file system, your DOM"
-   - Graphs → "Your database relationships, your microservices architecture"
-3. **"Why This Matters for Production Code"** - Practical implications:
-   - Big-O → "Why your O(n²) query times out at scale"
-   - Space Complexity → "Why your recursive solution causes stack overflows"
-   - Halting Problem → "Why linters can't catch every bug"
-4. **Formal CS theory** - The mathematical definitions and rigorous explanations
-5. **Real-world examples in their languages** - Python, JavaScript, Go especially
-6. **"Technical Interview Context"** (when relevant) - Placed near the end, just before Practice Problems, so readers have the full article context before being asked to test themselves. **Quality bar:** each question must reveal something not obvious from reading the article alone — a non-obvious implication, a cross-topic connection, a common misconception, or a production scenario that reframes the theory. Questions that merely restate article content should be cut.
-7. **Practice Problems** with full solutions (`??? question` / `??? tip`)
-8. **Key Takeaways** table
-9. **Further Reading** (split internal links from external)
-
-### Examples of Persona-Driven Connections
-
-**Data Structures:**
-- **Stacks**: "Every time you see a stacktrace, you're seeing this data structure. Here's the theory..."
-- **Trees**: "Your JSON is a tree. Your file system is a tree. The DOM is a tree. Here's what CS says about trees..."
-- **Graphs**: "Your microservices architecture? That's a directed graph. Database foreign keys? Graph edges. Here's the theory..."
-- **Hash Tables**: "Python's `dict`, JavaScript's `Object`, Go's `map`—all hash tables. Here's how they actually work..."
-
-**Algorithms:**
-- **Big-O Notation**: "Your PR got rejected because the reviewer said it's O(n²). Here's how to analyze that formally..."
-- **Sorting**: "You call `.sort()` without thinking. Here's what's happening underneath and why it matters..."
-- **Search**: "Binary search is why database indexes are fast. Here's the CS behind it..."
-
-**Language Theory:**
-- **Parsing**: "You work with JSON, YAML, XML, and config files daily. Here's how parsers actually work..."
-- **Regular Expressions**: "You've used regex for validation. Here's the formal language theory behind it..."
-- **Compilers vs Interpreters**: "Python is 'interpreted,' Go is 'compiled'—what does that actually mean?"
-
-**Systems:**
-- **Operating Systems**: "Every time you spawn a process or thread, this is what's happening..."
-- **Virtual Machines**: "Docker containers, JVM, Python's interpreter—all virtual machines. Here's the theory..."
-- **Networking**: "REST APIs, WebSockets, gRPC—here's the networking fundamentals underneath..."
-
-### The Transformation
-
-This site is NOT:
-- ❌ "Here's what I learned in CS class"
-- ❌ A traditional textbook for CS students
-- ❌ Beginner programming tutorials
-
-This site IS:
-- ✅ "Here's the CS theory behind the production code you write"
-- ✅ A working engineer's guide to filling CS knowledge gaps
-- ✅ Theory with practical relevance and real-world connections
+This site's audience personas live in the private standards repo
+(`sites/computer_science.md`, imported above). This repo is public: don't restate them here.
 
 ## Important Preferences
 
