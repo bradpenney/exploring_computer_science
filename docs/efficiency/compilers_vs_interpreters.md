@@ -102,17 +102,10 @@ A compiler is a program that translates source code in one language into equival
 
 The compilation pipeline has distinct phases:
 
-```mermaid
-graph LR
-    A["Source Code\n(.go, .rs, .c)"]:::standard --> B["Lexer\n(tokenize)"]:::standard
-    B --> C["Parser\n(AST)"]:::standard
-    C --> D["Semantic\nAnalysis"]:::standard
-    D --> E["Code\nGeneration"]:::standard
-    E --> F["Machine Code\n(binary)"]:::accent
-
-    classDef standard fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef accent fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three execution models on one map, split into before the program runs and while it runs, with the ahead-of-time compiler route highlighted. Ahead-of-time compiler (Go, Rust, C): source, lexer, parser, semantic analysis and code generation all happen before it runs, producing machine code that the CPU runs; the compiler is gone by then. Tree-walking interpreter: the source is parsed to an AST and walked, executing, every time it runs. Bytecode and virtual machine (Python, Java): a bytecode compiler produces bytecode, which a virtual machine executes; javac runs at build time, while CPython compiles on import and caches .pyc files.](../images/compilers_vs_interpreters/compiler.svg){ width="900" }
+<figcaption>A compiler does all of its work before the program runs, and ships only machine code.</figcaption>
+</figure>
 
 1. **Lexing (tokenizing)**. The source text is split into tokens: keywords (`func`, `if`), identifiers (`userName`), operators (`+`, `:=`), literals (`42`, `"hello"`)
 2. **Parsing:** tokens are arranged into an Abstract Syntax Tree (AST) that represents the grammatical structure of the program (see [How Parsers Work](how_parsers_work.md))
@@ -127,15 +120,10 @@ An interpreter does all the same analysis (parsing, type checking, name resoluti
 
 The simplest model: the interpreter reads one statement, executes it, reads the next, executes it, and so on. This is the "live translator" mental model.
 
-```mermaid
-graph LR
-    A["Source Code"]:::standard --> B["Parse to AST"]:::standard
-    B --> C["Walk AST\n(execute as you go)"]:::accent
-    C --> D["Output / Side Effects"]:::standard
-
-    classDef standard fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef accent fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three execution models on one map, split into before the program runs and while it runs, with the tree-walking interpreter route highlighted. Ahead-of-time compiler (Go, Rust, C): source, lexer, parser, semantic analysis and code generation all happen before it runs, producing machine code that the CPU runs; the compiler is gone by then. Tree-walking interpreter: the source is parsed to an AST and walked, executing, every time it runs. Bytecode and virtual machine (Python, Java): a bytecode compiler produces bytecode, which a virtual machine executes; javac runs at build time, while CPython compiles on import and caches .pyc files.](../images/compilers_vs_interpreters/interpreter.svg){ width="900" }
+<figcaption>An interpreter does its parsing while the program runs, every time it runs.</figcaption>
+</figure>
 
 The consequence: every time the program runs, the interpreter does this work again from scratch. This is the source of the startup overhead you see when you `python -c "print('hi')"`: Python is parsing the file, building an AST, and setting up the execution environment before `print` even runs.
 
@@ -281,17 +269,10 @@ Modern "interpreted" languages rarely operate purely as described above. Python,
 1. **Compile to bytecode**. The source is compiled to a compact intermediate representation (Python's `.pyc` files, Java's `.class` files). This step catches syntax errors and does some optimization.
 2. **Execute bytecode in a virtual machine:** a specialized interpreter reads bytecode instructions (which are simpler and more uniform than source code) and executes them.
 
-```mermaid
-graph LR
-    A["Source Code\n(.py, .java)"]:::standard --> B["Bytecode Compiler"]:::standard
-    B --> C["Bytecode\n(.pyc, .class)"]:::standard
-    C --> D["Virtual Machine\n(CPython, JVM)"]:::accent
-    D --> E["Execution"]:::darker
-
-    classDef standard fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef accent fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef darker fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three execution models on one map, split into before the program runs and while it runs, with the bytecode and virtual machine route highlighted. Ahead-of-time compiler (Go, Rust, C): source, lexer, parser, semantic analysis and code generation all happen before it runs, producing machine code that the CPU runs; the compiler is gone by then. Tree-walking interpreter: the source is parsed to an AST and walked, executing, every time it runs. Bytecode and virtual machine (Python, Java): a bytecode compiler produces bytecode, which a virtual machine executes; javac runs at build time, while CPython compiles on import and caches .pyc files.](../images/compilers_vs_interpreters/bytecode.svg){ width="900" }
+<figcaption>Bytecode splits the work: compile once to a simple format, then let a virtual machine run it.</figcaption>
+</figure>
 
 Java's bytecode portability is the design intention: compile once to `.class` files, run on any JVM on any platform. Python's `.pyc` files are a performance optimization: avoid re-parsing the source file on the next run.
 

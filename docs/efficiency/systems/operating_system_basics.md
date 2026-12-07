@@ -62,19 +62,10 @@ Your compiled program, the instructions from **[What Actually Happens When Your 
 
 So how does `open("data.csv")` in your code ever *actually* read a file? Through a **system call (syscall)** — a tightly controlled, deliberate mechanism for a ring-3 process to ask ring-0 code to do something on its behalf.
 
-```mermaid
-sequenceDiagram
-    participant App as Your Process (Ring 3)
-    participant Kernel as Kernel (Ring 0)
-    participant HW as Disk / Hardware
-    App->>Kernel: syscall instruction (e.g. write)
-    Note over App,Kernel: CPU hardware forces the ring 3 → ring 0 switch
-    Kernel->>Kernel: validate: does this process own this file descriptor?
-    Kernel->>HW: perform the actual write to disk
-    HW-->>Kernel: write complete
-    Kernel->>App: return control, with a result
-    Note over Kernel,App: CPU hardware switches back to ring 3
-```
+<figure markdown>
+![Three bands: ring 3, your process; ring 0, the kernel; and hardware, with a wall between rings 3 and 0 that the CPU enforces. Your process runs, calls write(fd, buf, n), and the syscall instruction makes the CPU switch to ring 0. The kernel checks whether the process owns that file descriptor, performs the actual write on the hardware, and when the result is ready the CPU switches back to ring 3 and your code continues with the result. Your code never touches the disk.](../../images/operating_system_basics/syscall.svg){ width="900" }
+<figcaption>Every file read, socket write and memory request crosses this wall the same way.</figcaption>
+</figure>
 
 The `syscall` instruction (or `int 0x80` on older x86) is one of the few things a ring-3 process is allowed to execute that touches ring 0 at all. And it doesn't hand over control freely. It jumps to one specific, kernel-controlled entry point, which then decides what's actually permitted: does this process own this file descriptor, does this user have write access, is the target address even valid. Nothing about the syscall boundary trusts the calling process.
 

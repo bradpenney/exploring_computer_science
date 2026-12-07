@@ -102,16 +102,9 @@ Both approaches solve the same problem — *carry proof of identity on every req
 
     The server *does* keep memory after all — but in a shared store (a database or cache), not in the server process. On login it creates a **session record** and hands the client a small opaque **session ID** (usually in a cookie).
 
-    ```mermaid
-    flowchart TD
-        A[POST /login] --> B[Server stores session<br/>in shared DB/cache]
-        B --> C[Client gets session ID cookie]
-        C --> D[GET /orders + cookie]
-        D --> E[Any server looks up<br/>session ID in shared store]
-        style A fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style E fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    ```
+    ![Sessions. 1, the client posts to /login on Server 1. 2, the server stores a session record in a shared session store, mapping 7f3a… to user 42. 3, the client receives a cookie with the session ID. 4, its next request, GET /orders with the cookie, lands on Server 2. 5, that server looks the session up in the shared store: a lookup on every request, at every server. Revoking access means deleting the record.](../../images/http_statelessness/sessions.svg){ width="900" }
+
+    *The server remembers you, in a store every server can read.*
 
     - **The memory lives:** server-side, in a shared store.
     - **The client carries:** a meaningless ID — a coat-check ticket.
@@ -121,16 +114,9 @@ Both approaches solve the same problem — *carry proof of identity on every req
 
     The server keeps **no** per-user memory. On login it hands the client a **signed token** (often a JWT) that *contains* the user's identity and is cryptographically signed so it can't be forged.
 
-    ```mermaid
-    flowchart TD
-        A[POST /login] --> B[Server signs a token<br/>containing user identity]
-        B --> C[Client stores the token]
-        C --> D[GET /orders + token]
-        D --> E[Any server verifies the<br/>signature — no lookup]
-        style A fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style E fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    ```
+    ![Tokens. 1, the client posts to /login on Server 1. 2, the server signs a token containing the user's identity with its private key. 3, the client stores the token. 4, its next request, GET /orders with the token, lands on Server 2. 5, that server checks the signature with the issuer's public key, fetched once from a JWKS endpoint, with no store and no lookup. The catch: revoking a token before it expires needs a blocklist.](../../images/http_statelessness/tokens.svg){ width="900" }
+
+    *The client carries proof of who it is, and any server can check it without asking anyone.*
 
     - **The memory lives:** in the token itself, held by the client.
     - **The client carries:** the actual proof — a signed passport.

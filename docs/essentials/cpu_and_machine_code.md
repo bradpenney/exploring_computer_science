@@ -71,15 +71,10 @@ Everything you've ever written (a Django view, a React component, a Kubernetes c
 
 The CPU runs a loop with three steps, over and over, billions of times a second:
 
-```mermaid
-graph LR
-    A[Fetch] --> B[Decode]
-    B --> C[Execute]
-    C --> A
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The fetch-decode-execute loop. Memory holds instruction bytes; the program counter holds 0x401000. Fetch reads the bytes at the PC, 48 01 D8. Decode works out that opcode 01 means add, on registers rax and rbx: add rax, rbx. Execute has the arithmetic unit add, so rax gets the sum. Advance moves the PC forward by the instruction's 3 bytes, to 0x401003, unless a jump sets it instead. Every language feature compiles down to a long sequence of turns of this loop.](../images/cpu_and_machine_code/fetch_decode_execute.svg){ width="900" }
+<figcaption>The real bytes 48 01 D8 are add rax, rbx. Every program is a long run of turns of this loop.</figcaption>
+</figure>
 
 1. **Fetch.** The CPU reads the instruction sitting at the address held in the **program counter (PC)**, a register that always points at "what runs next."
 2. **Decode.** Circuitry figures out what that instruction actually means: which opcode, which registers or memory addresses it touches.

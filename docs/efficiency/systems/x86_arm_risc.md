@@ -44,18 +44,10 @@ That menu is a real engineering decision, made at different points in computing 
 
 **ARM** (and, differently, **RISC-V**) are **RISC** (Reduced Instruction Set Computer) designs. Instructions are *fixed-length* (32 bits, always, for the mainstream 64-bit instruction sets) and deliberately simple: a **load/store architecture**, where only dedicated `load`/`store` instructions ever touch memory at all, and every arithmetic instruction operates purely on registers.
 
-```mermaid
-graph TD
-    A["add a, b, both in RAM"] --> B{"CISC (x86-64)"}
-    A --> C{"RISC (ARM64 / RISC-V)"}
-    B --> D["One instruction:<br/>ADD reads RAM, adds, writes RAM back"]
-    C --> E["Four instructions:<br/>LOAD a into register,<br/>LOAD b into register,<br/>ADD registers,<br/>STORE result to RAM"]
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The same job, a = a + b with both values in memory, on two architectures. x86-64, a CISC design, takes 2 instructions: mov rax, (b) loads b, then add (a), rax reads a, adds and writes a back, because arithmetic may read and write memory; even so it needs the load first, since no x86 instruction takes two memory operands. ARM64, a RISC design, takes 4: ldr x0, (a) and ldr x1, (b) load the values, add x0, x0, x1 works on registers only, and str x0, (a) stores the result; only load and store touch memory, and every instruction is a fixed 4 bytes. Addresses are written symbolically.](../../images/x86_arm_risc/cisc_risc.svg){ width="900" }
+<figcaption>CISC packs memory access into arithmetic; RISC keeps them apart. Both still touch memory three times.</figcaption>
+</figure>
 
 Same trivial function, same result, genuinely different instructions underneath. Not just different names for the same opcodes.
 

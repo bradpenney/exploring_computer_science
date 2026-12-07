@@ -40,28 +40,10 @@ So let's name the parts. There are only a handful, each with a fixed job — and
 
 This is the detailed view of each arrow in [the request/response lifecycle](client_server_request_response.md).
 
-```mermaid
-flowchart LR
-    subgraph REQ["Request"]
-        M["Method\nPOST"]:::standard
-        P["Path\n/orders"]:::standard
-        H1["Headers\nContent-Type, Authorization"]:::standard
-        B1["Body\n{ product_id, quantity }"]:::standard
-    end
-
-    REQ --> SRV["Server"]:::accent
-
-    subgraph RES["Response"]
-        SC["Status Code\n201 Created"]:::accent
-        H2["Headers\nContent-Type, Location"]:::standard
-        B2["Body\n{ id, status, ... }"]:::standard
-    end
-
-    SRV --> RES
-
-    classDef standard fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef accent fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A raw HTTP request and response, side by side with a server. The request: POST /orders HTTP/1.1 is the method and path; Host: api.example.com, Authorization: Bearer abc123 and Content-Type: application/json are headers; a blank line ends the headers; the body is {"product_id": 7, "quantity": 2}. The response has the same shape: HTTP/1.1 201 Created is the status; Content-Type: application/json and Location: /orders/88 are headers; then a blank line and the body {"id": 88, "product_id": 7, "quantity": 2, "status": "pending"}.](../../images/anatomy_of_request_response/messages.svg){ width="900" }
+<figcaption>Both directions use the same four parts. The blank line is how a parser knows the headers are over.</figcaption>
+</figure>
 
 ## A Request Has Four Parts
 

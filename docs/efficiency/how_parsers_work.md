@@ -126,50 +126,10 @@ Without parsing, you can't compile, execute, or even validate code. It's the bri
 
 When a compiler or interpreter processes your code, it goes through three stages:
 
-**Step 1: Lexical Analysis**
-```mermaid
-flowchart LR
-    A[("<b>Source Code</b>")]
-    B["<b>Lexer</b>"]
-    C[("<b>Tokens</b>")]
-
-    A -->|input| B
-    B -->|output| C
-
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
-
-**Step 2: Parsing**
-```mermaid
-flowchart LR
-    A[("<b>Tokens</b>")]
-    B["<b>Parser</b>"]
-    C[("<b>Parse Tree / AST</b>")]
-
-    A -->|input| B
-    B -->|output| C
-
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
-
-**Step 3: Compilation/Interpretation**
-```mermaid
-flowchart LR
-    A[("<b>Parse Tree / AST</b>")]
-    B["<b>Compiler / Interpreter</b>"]
-    C[("<b>Result</b>")]
-
-    A -->|input| B
-    B -->|output| C
-
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![One line of code, x = 2 + 3 * 4, through all three stages. The lexer turns the characters into a flat list of tokens: IDENTIFIER x, EQUALS, NUMBER 2, PLUS, NUMBER 3, STAR, NUMBER 4. The parser turns the tokens into a tree: = at the root with x and +; + with 2 and *; * with 3 and 4. Because * sits deeper than +, it is evaluated first, and the interpreter produces x = 14.](../images/how_parsers_work/pipeline.svg){ width="900" }
+<figcaption>Lexing finds the words, parsing finds the structure, and only then does anything run. Each stage's output is the next stage's input.</figcaption>
+</figure>
 
 | Stage | Input | Output | What It Does |
 |:------|:------|:-------|:-------------|
@@ -207,22 +167,10 @@ The lexer doesn't understand grammar — it just recognizes patterns. "Is this a
 
 Lexers are typically implemented as [Finite State Machines](finite_state_machines.md) and use [Regular Expressions](regular_expressions.md) to define token patterns:
 
-```mermaid
-stateDiagram-v2
-    direction LR
-
-    [*] --> Start
-    Start --> InNumber: digit
-    InNumber --> InNumber: digit
-    InNumber --> Start: whitespace [emit NUMBER]
-    Start --> InIdent: letter
-    InIdent --> InIdent: letter/digit
-    InIdent --> Start: whitespace [emit IDENTIFIER]
-    Start --> Start: whitespace [skip]
-    Start --> Start: + [emit PLUS]
-    Start --> Start: * [emit STAR]
-    Start --> Start: = [emit EQUALS]
-```
+<figure markdown>
+![The lexer as a state machine. From Start, a digit moves to InNumber, which loops on digits and returns to Start on whitespace, emitting NUMBER. A letter moves to InIdent, which loops on letters and digits and returns to Start on whitespace, emitting IDENTIFIER. In Start, the operators +, * and = emit PLUS, STAR and EQUALS, and whitespace is skipped.](../images/how_parsers_work/lexer_fsm.svg){ width="900" }
+<figcaption>A lexer is a state machine: it reads characters until a word ends, emits a token, and starts again.</figcaption>
+</figure>
 
 This produces a **list of tokens**, where each token is a tuple of `(TOKEN_TYPE, VALUE)`. The lexer has broken the input string into meaningful pieces that the parser can work with.
 

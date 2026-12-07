@@ -57,17 +57,10 @@ Since kernel 2.6.23, Linux's default scheduler for ordinary processes is the **C
 
 CFS tracks, for every runnable thread, a value called **virtual runtime (`vruntime`)**: roughly, "how much CPU time has this thread actually received, adjusted by its priority weight." The scheduler's decision, at every reschedule point, is almost embarrassingly simple once you see the data structure behind it: **run whichever runnable thread has the lowest `vruntime`.** A thread that's run a lot recently has a high `vruntime` and waits; a thread that's been starved has a low `vruntime` and jumps the queue. Runtime is kept in a red-black tree ordered by `vruntime`, so "find the thread with the least" is a cheap operation, not a scan.
 
-```mermaid
-graph TD
-    A["Runnable threads,<br/>ordered by vruntime"] --> B{"Lowest vruntime<br/>wins the CPU"}
-    B --> C["Thread runs for<br/>a time slice"]
-    C --> D["vruntime increases<br/>proportional to time run"]
-    D --> A
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Two snapshots of runnable threads on a vruntime axis. First, A at 120 ms, B at 135 and C at 160: the scheduler picks the leftmost, A. A runs for 20 ms, so its vruntime rises to 140 and it is reinserted after B, which now has the least and runs next. The threads are kept in a red-black tree, so finding the leftmost is cheap. The values are illustrative.](../../images/os_scheduler/cfs_pick.svg){ width="900" }
+<figcaption>Running raises a thread's vruntime, so the thread that has had the least CPU always goes next.</figcaption>
+</figure>
 
 *(Newer kernels, from 6.6 onward, replace CFS with **EEVDF** (Earliest Eligible Virtual Deadline First), a refinement of the same fairness idea with better guarantees about worst-case latency. The `vruntime`-and-fairness mental model above still applies; treat this as CFS's direct successor, not a different philosophy.)*
 

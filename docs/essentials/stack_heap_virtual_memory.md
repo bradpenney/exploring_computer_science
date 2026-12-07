@@ -51,18 +51,10 @@ When a process starts, the operating system hands it a range of memory addresses
 
 This is called **virtual memory**, and it's a lie in the most literal sense: those addresses don't correspond to real, physical RAM locations at all. The CPU has a component (the **memory management unit**, or MMU) that intercepts every memory access and translates the process's fictional **virtual address** into a real **physical address**, using a lookup structure called a **page table** that the operating system maintains, one process at a time.
 
-```mermaid
-graph LR
-    A["Process A<br/>virtual address 0x1000"] --> C[MMU + Page Table]
-    B["Process B<br/>virtual address 0x1000"] --> C
-    C --> D["Physical RAM<br/>address 0x7F2A0000"]
-    C --> E["Physical RAM<br/>address 0x91C40000"]
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Process A and Process B each read virtual address 0x1000 in their own address space. The MMU, using a page table per process, translates A's 0x1000 to physical address 0x7F2A0000 and B's 0x1000 to 0x91C40000. Neither process can even name the other's memory: isolation comes free with the translation.](../images/stack_heap_virtual_memory/virtual_memory.svg){ width="900" }
+<figcaption>A virtual address only means something inside one process. The page tables decide where it really lives.</figcaption>
+</figure>
 
 Two processes can both use virtual address `0x1000` and never collide, because the MMU sends each of them to a completely different, private location in physical RAM. Neither can even *express* an address that lands in the other's memory. The translation simply doesn't exist for them. This is the actual mechanism behind process isolation: not politeness, not a convention anyone could violate by accident, but a hardware-enforced translation that makes another process's memory literally unaddressable.
 

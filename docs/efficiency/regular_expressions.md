@@ -101,16 +101,10 @@ The compilation pipeline:
 
 The regex `ab*c` compiles to this automaton:
 
-```mermaid
-stateDiagram-v2
-    direction LR
-
-    [*] --> S0
-    S0 --> S1: a
-    S1 --> S1: b
-    S1 --> S2: c
-    S2 --> [*]
-```
+<figure markdown>
+![The regex ab*c as an automaton: S0 moves to S1 on a, S1 loops on b zero or more times, and S1 moves to the accepting state S2 on c. Traces: ac visits S0, S1, S2 and matches; abbbc loops three times in S1 and matches; abd gets stuck in S1 because there is no arrow for d, so it does not match.](../images/regular_expressions/automaton.svg){ width="900" }
+<figcaption>Every regex compiles to a machine like this. The star became a loop; a missing arrow means no match.</figcaption>
+</figure>
 
 - S0 → S1 on `a` (must see exactly one `a`)
 - S1 → S1 on `b` (loop: zero or more `b`s)

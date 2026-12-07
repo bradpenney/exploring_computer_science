@@ -107,16 +107,10 @@ Every list-based language provides three fundamental operations, named after the
 
 The names `car` and `cdr` are artifacts of 1959 IBM hardware (Contents of Address Register, Contents of Decrement Register). Modern languages use friendlier names: `head`/`tail` in Haskell and Erlang, `first`/`rest` in Clojure, and `[0]`/`[1:]` in Python slicing.
 
-```mermaid
-graph LR
-    A["cons(1, ...)"]:::accent --> B["cons(2, ...)"]:::standard
-    B --> C["cons(3, ...)"]:::standard
-    C --> D["null"]:::darker
-
-    classDef standard fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef accent fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef darker fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The list (1, 2, 3) as three linked pairs. Each pair holds a value on the left and a pointer to the rest of the list on the right: cons(1, …) points to cons(2, …), which points to cons(3, …), whose rest is null. The first value is called car, head or first; the rest is called cdr, tail or rest, and it is itself a list. So (1, 2, 3) equals cons(1, cons(2, cons(3, null))).](../images/lists_recursive_structure/cons_cells.svg){ width="900" }
+<figcaption>Every list is a first value plus the rest, and the rest is again a list. That is why list functions recurse so naturally.</figcaption>
+</figure>
 
 The highlighted node is the head (`car`). The rest is the tail (`cdr`). `car` of the whole list is `1`. `cdr` of the whole list is `(2 3)`. `car` of `(cdr list)` is `2`. And so on.
 
@@ -382,19 +376,10 @@ A nested list like `[[1, 2, 3], [4, 5, 6], [7, 8, 9]]` has:
 
 Processing it requires two levels of recursion — one for the outer structure, one for each inner list.
 
-```mermaid
-graph TD
-    Root["outer list"]:::accent --> L1["[1, 2, 3]"]:::standard
-    Root --> L2["[4, 5, 6]"]:::standard
-    Root --> L3["[7, 8, 9]"]:::standard
-    L1 --> V1["1"]:::darker
-    L1 --> V2["2"]:::darker
-    L1 --> V3["3"]:::darker
-
-    classDef standard fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef accent fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef darker fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The list ((1, 2, 3), (4, 5, 6), (7, 8, 9)) as pairs. The outer list is a spine of three pairs ending in null; each pair's first value points down to a whole inner list of three pairs: 1, 2, 3; then 4, 5, 6; then 7, 8, 9. Processing it takes two levels of recursion: the outer recursion makes one call per inner list, and the inner recursion makes one call per number.](../images/lists_recursive_structure/nested.svg){ width="900" }
+<figcaption>Nested data needs nested recursion: one call per level of structure.</figcaption>
+</figure>
 
 ### Flattening
 

@@ -40,23 +40,10 @@ A tree is a hierarchical data structure where each **node** has:
 - Zero or more **children** (nodes directly below it)
 - Exactly one **parent** (except the root, which has none)
 
-```mermaid
-graph TD
-    A[Root Node] --> B[Child]
-    A --> C[Child]
-    B --> D[Leaf]
-    B --> E[Leaf]
-    C --> F[Leaf]
-    C --> G[Leaf]
-
-    style A fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style F fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style G fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A tree with a root at depth 0, two children at depth 1, and four leaves at depth 2. Every node has exactly one parent except the root, and the leaves have no children. One child and everything below it is outlined as a subtree.](../images/trees_basics/anatomy.svg){ width="900" }
+<figcaption>Root, children, leaves: every subtree is itself a tree, which is why tree code is recursive.</figcaption>
+</figure>
 
 **Key terminology:**
 
@@ -240,23 +227,10 @@ A **binary search tree** (BST) adds one constraint to a binary tree:
 - The **left subtree** contains only values **less than** the node
 - The **right subtree** contains only values **greater than** the node
 
-```mermaid
-graph TD
-    A[50] --> B[30]
-    A --> C[70]
-    B --> D[20]
-    B --> E[40]
-    C --> F[60]
-    C --> G[80]
-
-    style A fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style F fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style G fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A binary search tree with root 50, children 30 and 70, and leaves 20, 40, 60 and 80. At every node, smaller values are on the left and larger on the right. Searching for 40: 40 is less than 50, go left; 40 is greater than 30, go right; found 40 in 3 comparisons. The whole right subtree, 70, 60 and 80, is never looked at.](../images/trees_basics/bst_search.svg){ width="900" }
+<figcaption>Each comparison throws away half of what is left, which is what logarithmic time means.</figcaption>
+</figure>
 
 This structure enables **logarithmic search time**. To find 40:
 
@@ -315,19 +289,9 @@ This is exactly what [Big-O Notation](big_o_notation.md) is describing when it t
 
     Compilers represent code as trees. The expression `2 + 3 * 4` becomes:
 
-    ```mermaid
-    graph TD
-        Plus["+"] --> Two["2"]
-        Plus --> Times["*"]
-        Times --> Three["3"]
-        Times --> Four["4"]
+    ![The expression 2 + 3 * 4 as a tree: + at the root with children 2 and *; * with children 3 and 4. Evaluating from the leaves up, 3 * 4 = 12, then 2 + 12 = 14. Precedence is not a rule the evaluator checks: * is lower in the tree, so it simply happens first.](../images/trees_basics/expression.svg){ width="900" }
 
-        style Plus fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Times fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Two fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Three fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Four fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    ```
+    *The shape of the tree is the order of evaluation.*
 
     Post-order traversal evaluates children before parents, which naturally enforces operator precedence: `3 * 4` evaluates first because it's deeper in the tree.
 
@@ -349,23 +313,10 @@ Trees don't have a natural "next element" order like arrays do — you choose a 
 
 Given this tree:
 
-```mermaid
-graph TD
-    Four["4"] --> Two["2"]
-    Four --> Six["6"]
-    Two --> One["1"]
-    Two --> Three["3"]
-    Six --> Five["5"]
-    Six --> Seven["7"]
-
-    style Four fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Two fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Six fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style One fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Three fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Five fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Seven fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A binary search tree with root 4, children 2 and 6, and leaves 1, 3, 5 and 7, walked three ways. Pre-order, root then left then right: 4, 2, 1, 3, 6, 5, 7. In-order, left then root then right: 1, 2, 3, 4, 5, 6, 7. Post-order, left then right then root: 1, 3, 2, 5, 7, 6, 4. In-order on a BST comes out sorted.](../images/trees_basics/traversals.svg){ width="900" }
+<figcaption>Pre-order, in-order and post-order differ only in when the node itself is visited.</figcaption>
+</figure>
 
 | Order | Rule | Output | Use case |
 |:------|:-----|:-------|:---------|

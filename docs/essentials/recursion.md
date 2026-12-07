@@ -422,20 +422,10 @@ Notice that GCD is **tail-recursive**: the recursive call `gcd(b, a % b)` is the
 
 Each recursive call creates a new *stack frame* holding the function's local variables and return address. The frames pile up until the base case fires, then unwind one by one.
 
-```mermaid
-graph TB
-    subgraph "Call Stack During factorial(3)"
-        F3["factorial(3) — waiting for factorial(2)"]:::standard
-        F2["factorial(2) — waiting for factorial(1)"]:::standard
-        F1["factorial(1) — waiting for factorial(0)"]:::standard
-        F0["factorial(0) — BASE CASE: returns 1"]:::accent
-    end
-
-    F3 --> F2 --> F1 --> F0
-
-    classDef standard fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    classDef accent fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The call stack during factorial(3). Frames are pushed one per call: factorial(3) waits on factorial(2), which waits on factorial(1), which waits on factorial(0), the base case, which returns 1. Then the stack unwinds: factorial(1) returns 1 times 1 = 1, factorial(2) returns 2 times 1 = 2, and factorial(3) returns 3 times 2 = 6.](../images/recursion/factorial_stack.svg){ width="900" }
+<figcaption>The answer is built on the way back up: each frame finishes its multiply only after the frame above it returns.</figcaption>
+</figure>
 
 Stack frames consume memory proportional to their number. `factorial(3)` needs 4 frames; `factorial(10000)` needs 10,001 frames. That's why Python's default recursion limit is 1000 — deep recursion is a memory concern, not a correctness concern.
 

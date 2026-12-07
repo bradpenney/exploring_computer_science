@@ -126,18 +126,10 @@ The detail that prevents real breaches: **authorization must check the relations
 
 Every protected request runs the gauntlet in order. Fail fast at each gate.
 
-```mermaid
-flowchart TD
-    A[Request arrives<br/>with credential] --> B{Authenticated?<br/>Who are you?}
-    B -->|No / bad credential| C[401 Unauthorized]
-    B -->|Yes| D{Authorized?<br/>May you do this?}
-    D -->|No| E[403 Forbidden]
-    D -->|Yes| F[Do the work<br/>200 / 201 / ...]
-    style A fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style F fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A request with a credential passes two gates in order. Authentication asks who are you: with no or a bad credential it stops with 401 Unauthorized. Authorization asks may you do this: a known caller who is not allowed stops with 403 Forbidden. Past both gates, the server does the work and answers 200 or 201.](../../images/authentication_vs_authorization/two_gates.svg){ width="900" }
+<figcaption>401 means the server does not know who you are; 403 means it knows, and the answer is no.</figcaption>
+</figure>
 
 ## Where Each Check Physically Happens
 

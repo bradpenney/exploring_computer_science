@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A turnstile with two states. In Locked, a coin moves to Unlocked and a push does nothing. In Unlocked, a push moves back to Locked and an extra coin is wasted. One run: starting Locked, the inputs coin, push, push, coin, coin, push visit Locked, Unlocked, Locked, Locked, Unlocked, Unlocked, Locked: the two pushes in a row behave differently because the state differs.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="400" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">A turnstile: same input, different result, depending on the state</text>
+<path d="M342.7,185.8 Q450.0,150.0 549.7,183.2" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="448.1" y="157.1" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">coin</text>
+<path d="M557.3,214.2 Q450.0,250.0 350.3,216.8" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="451.9" y="250.9" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">push</text>
+<path d="M278.9,160.3 C221.7,106.7 378.3,106.7 324.9,153.2" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="300.0" y="99.4" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">push</text>
+<path d="M578.9,160.3 C521.7,106.7 678.3,106.7 624.9,153.2" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="600.0" y="99.4" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">coin</text>
+<ellipse cx="300" cy="248.0" rx="37.8" ry="9.2" fill="#000" fill-opacity="0.35"/>
+<circle cx="300" cy="200" r="42" fill="#8a4646" stroke="#fc8181" stroke-width="2.5"/>
+<circle cx="300" cy="200" r="42" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="300.0" y="204.7" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Locked</text>
+<ellipse cx="600" cy="248.0" rx="37.8" ry="9.2" fill="#000" fill-opacity="0.35"/>
+<circle cx="600" cy="200" r="42" fill="#276642" stroke="#48bb78" stroke-width="2.5"/>
+<circle cx="600" cy="200" r="42" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="600.0" y="204.7" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Unlocked</text>
+<line x1="180.0" y1="200.0" x2="248.0" y2="200.0" stroke="#a0aec0" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="174.0" y="192.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">start</text>
+<text x="300.0" y="290.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">push does nothing</text>
+<text x="600.0" y="290.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">an extra coin is wasted</text>
+<text x="60.0" y="352.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="bold">one run:</text>
+<circle cx="150" cy="348" r="16" fill="#fc8181" fill-opacity="0.25" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="150.0" y="352.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">L</text>
+<line x1="168.0" y1="348.0" x2="242.0" y2="348.0" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="205.0" y="338.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">coin</text>
+<circle cx="260" cy="348" r="16" fill="#48bb78" fill-opacity="0.25" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="260.0" y="352.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">U</text>
+<line x1="278.0" y1="348.0" x2="352.0" y2="348.0" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="315.0" y="338.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">push</text>
+<circle cx="370" cy="348" r="16" fill="#fc8181" fill-opacity="0.25" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="370.0" y="352.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">L</text>
+<line x1="388.0" y1="348.0" x2="462.0" y2="348.0" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="425.0" y="338.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">push</text>
+<circle cx="480" cy="348" r="16" fill="#fc8181" fill-opacity="0.25" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="480.0" y="352.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">L</text>
+<line x1="498.0" y1="348.0" x2="572.0" y2="348.0" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="535.0" y="338.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">coin</text>
+<circle cx="590" cy="348" r="16" fill="#48bb78" fill-opacity="0.25" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="590.0" y="352.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">U</text>
+<line x1="608.0" y1="348.0" x2="682.0" y2="348.0" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="645.0" y="338.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">coin</text>
+<circle cx="700" cy="348" r="16" fill="#48bb78" fill-opacity="0.25" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="700.0" y="352.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">U</text>
+<line x1="718.0" y1="348.0" x2="792.0" y2="348.0" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="755.0" y="338.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">push</text>
+<circle cx="810" cy="348" r="16" fill="#fc8181" fill-opacity="0.25" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="810.0" y="352.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">L</text>
+<text x="150.0" y="388.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">L = Locked, U = Unlocked: the two pushes in a row behave differently</text>
+</svg>

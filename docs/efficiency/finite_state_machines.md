@@ -65,14 +65,10 @@ A Finite State Machine is an abstract model of computation that:
 
 That's it. No infinite memory, no complex calculations—just states and transitions.
 
-```mermaid
-stateDiagram-v2
-    direction LR
-
-    [*] --> Off
-    Off --> On: press
-    On --> Off: press
-```
+<figure markdown>
+![A light switch as a state machine: two states, Off and On. Pressing in Off moves to On; pressing in On moves back to Off. The machine starts in Off and remembers exactly one thing: which state it is in.](../images/finite_state_machines/light_switch.svg){ width="900" }
+<figcaption>Two states and one input. Everything the machine knows is which state it is in.</figcaption>
+</figure>
 
 This is an FSM for a light switch. Two states (On, Off), one input (press), deterministic behavior. Simple, but powerful.
 
@@ -94,16 +90,10 @@ Don't worry if that looks intimidating—we'll work with diagrams.
 
 A classic FSM example is a subway turnstile:
 
-```mermaid
-stateDiagram-v2
-    direction LR
-
-    [*] --> Locked
-    Locked --> Locked: push
-    Locked --> Unlocked: coin
-    Unlocked --> Locked: push
-    Unlocked --> Unlocked: coin
-```
+<figure markdown>
+![A turnstile with two states. In Locked, a coin moves to Unlocked and a push does nothing. In Unlocked, a push moves back to Locked and an extra coin is wasted. One run: starting Locked, the inputs coin, push, push, coin, coin, push visit Locked, Unlocked, Locked, Locked, Unlocked, Unlocked, Locked: the two pushes in a row behave differently because the state differs.](../images/finite_state_machines/turnstile.svg){ width="900" }
+<figcaption>The same push does different things depending on the state: that is the whole point of a state machine.</figcaption>
+</figure>
 
 **States:** Locked, Unlocked
 
@@ -123,20 +113,10 @@ This is a complete specification of turnstile behavior. No ambiguity.
 
 Here's where FSMs get interesting. Can we build a machine that accepts binary numbers divisible by 3?
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    classDef accepting fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-
-    [*] --> S0
-    S0 --> S0: 0
-    S0 --> S1: 1
-    S1 --> S2: 0
-    S1 --> S0: 1
-    S2 --> S1: 0
-    S2 --> S2: 1
-    S0 ::: accepting
-```
+<figure markdown>
+![A three-state machine that accepts binary numbers divisible by 3. Each state is the remainder of the bits read so far: S0 is remainder 0 and the accepting state, S1 remainder 1, S2 remainder 2. Reading bit b takes remainder r to (2r + b) mod 3: S0 stays on 0 and goes to S1 on 1; S1 goes to S2 on 0 and back to S0 on 1; S2 goes to S1 on 0 and stays on 1. Reading 110, which is 6, visits S0, S1, S0, S0 and is accepted; reading 111, which is 7, ends in S1 and is rejected.](../images/finite_state_machines/divisible_by_3.svg){ width="900" }
+<figcaption>Three states are enough for any length of input, because the remainder is all that matters.</figcaption>
+</figure>
 
 **Formal Definition of this FSM:**
 
@@ -186,15 +166,10 @@ A state might have:
 - Transitions on "ε" (epsilon) — moving without consuming input
 - No transition for some inputs
 
-```mermaid
-stateDiagram-v2
-    direction LR
-
-    [*] --> S0
-    S0 --> S0: a
-    S0 --> S1: a
-    S1 --> S2: b
-```
+<figure markdown>
+![An NFA with states S0, S1 and accepting S2. On a, S0 can stay in S0 or move to S1: two arrows with the same label. S1 moves to S2 on b. Reading aab, track the set of states it could be in: {S0}, then {S0, S1}, then {S0, S1}, then {S2}, which contains the accepting state, so aab is accepted. Each set is one state of an equivalent DFA: the subset construction.](../images/finite_state_machines/nfa.svg){ width="900" }
+<figcaption>An NFA can be in several states at once. Tracking the set turns it back into a DFA.</figcaption>
+</figure>
 
 From S0, reading 'a' could go to S0 *or* S1. Non-deterministic!
 
@@ -273,18 +248,10 @@ FSMs can't do step 2. To remember any possible count, you'd need states like:
 
 Here's what this impossible FSM would look like:
 
-```mermaid
-stateDiagram-v2
-    direction LR
-
-    [*] --> S0
-    S0 --> S1: a
-    S1 --> S2: a
-    S2 --> S3: a
-    S3 --> S4: a
-    S4 --> ...: a
-    note right of S4: This continues forever!<br/>Need infinite states to<br/>count unbounded a's
-```
+<figure markdown>
+![A chain of states S0, S1, S2, S3, S4, each reached by reading one more a, labelled seen 0 a's through seen 4 a's, trailing off into dots. To match a to the n then b to the n, a machine would need one state per count, forever. A finite machine has a fixed number of states, so past that number it cannot tell counts apart.](../images/finite_state_machines/cannot_count.svg){ width="900" }
+<figcaption>Counting without a bound needs unbounded memory, which a finite machine does not have.</figcaption>
+</figure>
 
 But there are **infinitely many possible counts**, and FSMs must have a **FINITE** number of states. That's the fundamental limitation.
 
@@ -296,15 +263,9 @@ For languages requiring this kind of counting or nesting (like balanced parenthe
 
 === ":material-traffic-light: Traffic Light Controller"
 
-    ```mermaid
-    stateDiagram-v2
-        direction LR
+    ![A traffic light as a three-state cycle: Green moves to Yellow on the timer, Yellow to Red, and Red back to Green. It starts in Green.](../images/finite_state_machines/traffic_light.svg){ width="900" }
 
-        [*] --> Green
-        Green --> Yellow: timer
-        Yellow --> Red: timer
-        Red --> Green: timer
-    ```
+    *A cycle with one input: the timer decides, nothing else.*
 
     Real traffic lights are more complex (handling multiple directions, pedestrian buttons, sensors), but the core is an FSM.
 
@@ -312,17 +273,9 @@ For languages requiring this kind of counting or nesting (like balanced parenthe
 
     Enemy behavior in many games:
 
-    ```mermaid
-    stateDiagram-v2
-        direction LR
+    ![Enemy behaviour in a game as three states. Patrol moves to Chase on see_player. Chase moves to Attack on in_range, or back to Patrol on lose_player. Attack moves back to Chase on player_fled, or to Patrol on player_dead.](../images/finite_state_machines/game_ai.svg){ width="900" }
 
-        [*] --> Patrol
-        Patrol --> Chase: see_player
-        Chase --> Attack: in_range
-        Chase --> Patrol: lose_player
-        Attack --> Chase: player_fled
-        Attack --> Patrol: player_dead
-    ```
+    *Each state is a behaviour; each event is a reason to switch.*
 
     This creates believable behavior from simple rules. Not bad for a bunch of circles and arrows.
 
@@ -330,19 +283,9 @@ For languages requiring this kind of counting or nesting (like balanced parenthe
 
     Network protocols are often specified as FSMs:
 
-    ```mermaid
-    stateDiagram-v2
-        direction LR
+    ![Part of the TCP state machine. From CLOSED, a passive open goes to LISTEN on the server side and an active open goes to SYN_SENT on the client side. LISTEN moves to SYN_RECEIVED on receiving a SYN, then to ESTABLISHED on receiving the ACK; SYN_SENT moves to ESTABLISHED on receiving SYN+ACK. From ESTABLISHED, closing goes to FIN_WAIT_1 and receiving a FIN goes to CLOSE_WAIT; the rest of the close continues from there.](../images/finite_state_machines/tcp.svg){ width="900" }
 
-        [*] --> CLOSED
-        CLOSED --> LISTEN: passive_open
-        CLOSED --> SYN_SENT: active_open
-        LISTEN --> SYN_RCVD: recv_SYN
-        SYN_SENT --> ESTABLISHED: recv_SYN_ACK
-        SYN_RCVD --> ESTABLISHED: recv_ACK
-        ESTABLISHED --> FIN_WAIT: close
-        ESTABLISHED --> CLOSE_WAIT: recv_FIN
-    ```
+    *TCP is specified as a state machine, and the kernel implements it as one.*
 
     (Simplified—the real TCP state diagram has more states and transitions.)
 
@@ -371,27 +314,15 @@ For languages requiring this kind of counting or nesting (like balanced parenthe
 
     **Recognizing Numbers:**
 
-    ```mermaid
-    stateDiagram-v2
-        direction LR
+    ![A two-state recognizer. From Start, a digit 0-9 moves to InNumber; InNumber stays put on each further digit; a space or operator ends the token and emits NUMBER.](../images/finite_state_machines/number_recognizer.svg){ width="900" }
 
-        [*] --> Start
-        Start --> InNumber: digit (0-9)
-        InNumber --> InNumber: digit
-        InNumber --> [*]: space/operator
-    ```
+    *A number is a run of digits; the token ends at the first character that is not one.*
 
     **Recognizing Identifiers:**
 
-    ```mermaid
-    stateDiagram-v2
-        direction LR
+    ![A two-state recognizer. From Start, a letter a-z moves to InIdentifier; InIdentifier stays put on each further letter or digit; a space or operator ends the token and emits IDENTIFIER.](../images/finite_state_machines/identifier_recognizer.svg){ width="900" }
 
-        [*] --> Start
-        Start --> InIdentifier: letter (a-z)
-        InIdentifier --> InIdentifier: letter/digit
-        InIdentifier --> [*]: space/operator
-    ```
+    *An identifier starts with a letter, then takes letters or digits until something else appears.*
 
     **How it works:**
 
@@ -720,16 +651,9 @@ FSMs appear in system design interviews as state modeling problems, and in lower
         - `a` toggles between states: S0 → S1, S1 → S0
         - `b` keeps you in the same state: S0 → S0, S1 → S1
 
-        ```mermaid
-        stateDiagram-v2
-            direction LR
-            [*] --> S0
-            S0 --> S1 : a
-            S1 --> S0 : a
-            S0 --> S0 : b
-            S1 --> S1 : b
-            S0 --> [*]
-        ```
+        ![A machine accepting strings with an even number of a's. S0 means even so far and is accepting; S1 means odd so far. Reading a flips between them; reading b stays put. Reading abab visits S0, S1, S1, S0, S0: two a's, accepted.](../images/finite_state_machines/even_as.svg){ width="900" }
+
+        *The machine does not count the a's. It only tracks whether the count so far is even.*
 
         **Trace for `"abba"`:** S0 →(a)→ S1 →(b)→ S1 →(b)→ S1 →(a)→ S0. Accepted ✓
 

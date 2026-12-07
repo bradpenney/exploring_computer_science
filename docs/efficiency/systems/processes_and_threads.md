@@ -69,21 +69,10 @@ That shared memory is the entire trade. It's what makes threads fast to create a
 
 A CPU core runs exactly one instruction stream at a time. If there are more runnable threads than cores, which is almost always true, the illusion of everything happening "at once" comes from **context switching**: the kernel periodically stops the running thread, saves its state (registers, program counter — everything needed to resume it later, exactly where it left off), and loads a different thread's saved state in its place.
 
-```mermaid
-sequenceDiagram
-    participant T1 as Thread A (running)
-    participant CPU
-    participant Kernel
-    participant T2 as Thread B (waiting)
-    T1->>CPU: executing...
-    Note over CPU: timer interrupt fires — time slice expired
-    CPU->>Kernel: hardware forces jump to interrupt handler
-    Kernel->>Kernel: save Thread A's registers and PC
-    Kernel->>Kernel: load Thread B's saved registers and PC
-    Kernel->>CPU: return from interrupt
-    CPU->>T2: resume execution
-    Note over T1,T2: Thread A is now paused, unaware time passed
-```
+<figure markdown>
+![Three lanes over time: Thread A, the kernel and Thread B. Thread A is running when a timer interrupt fires; the kernel takes over, saves A's registers and program counter into A's saved context, loads B's registers and program counter from B's saved context, and returns, so Thread B resumes running. Thread A is paused, unaware that any time has passed.](../../images/processes_and_threads/context_switch.svg){ width="900" }
+<figcaption>A thread is mostly its registers. Swap them, and a different thread is running.</figcaption>
+</figure>
 
 *What decides when this switch happens, and which thread runs next, is the kernel's **[scheduler](os_scheduler.md)**.*
 

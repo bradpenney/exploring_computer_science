@@ -61,16 +61,10 @@ When you sit down at a restaurant, you don't walk into the kitchen, inspect the 
 
 The entire point of the menu is that it **hides the kitchen**. The restaurant can fire the chef, switch suppliers, or rebuild the kitchen overnight. As long as the menu still works, you — the diner — never notice. That decoupling is not a side effect of an API. It *is* the API.
 
-```mermaid
-flowchart TD
-    A[Caller / Client<br/>'I want user 42'] -->|Request via contract| B[The API<br/>The Menu]
-    B -->|Hides| C[Implementation<br/>The Kitchen: code, DB, servers]
-    C -->|Response via contract| B
-    B -->|JSON back| A
-    style A fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A caller asks for user 42 through the API, which is the contract: GET /users/{id} returns 200 with id and name, or 404 if absent, and the caller gets JSON back. Behind the API sits the hidden kitchen: code, database, servers and caches. All of it can be rebuilt overnight and callers never notice, as long as the contract holds.](../images/what_is_an_api/menu_not_kitchen.svg){ width="900" }
+<figcaption>The contract is the only part callers depend on, so everything behind it can change.</figcaption>
+</figure>
 
 ## Two Meanings of "API" (and Why People Talk Past Each Other)
 

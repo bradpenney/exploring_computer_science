@@ -88,22 +88,10 @@ And one more capability, the one that answers the opening question, deserves its
 
 Diffie-Hellman key exchange lets two parties *construct* a shared secret while an eavesdropper watches everything. With toy numbers (real ones are thousands of bits), here's the entire protocol. Alice and Bob publicly agree on two numbers anyone may see: a modulus of 23 and a base of 5 (the *p* and *g* in the table).
 
-```mermaid
-sequenceDiagram
-    participant Alice
-    participant Eve as Eve (eavesdropper)
-    participant Bob
-
-    Note over Alice,Bob: Agree publicly: p=23, g=5
-    Alice->>Alice: pick secret a=6, compute A = 5^6 mod 23 = 8
-    Bob->>Bob: pick secret b=15, compute B = 5^15 mod 23 = 19
-    Alice->>Bob: send A = 8
-    Bob->>Alice: send B = 19
-    Note over Eve: sees p, g, A=8, B=19 — not enough to find a or b
-    Alice->>Alice: compute B^a mod 23 = 2
-    Bob->>Bob: compute A^b mod 23 = 2
-    Note over Alice,Bob: both hold the same shared secret: 2
-```
+<figure markdown>
+![Diffie-Hellman with toy numbers. Alice and Bob openly agree p = 23 and g = 5. Alice picks the secret a = 6 and sends A = 5 to the 6 mod 23 = 8; Bob picks the secret b = 15 and sends B = 5 to the 15 mod 23 = 19. Alice computes 19 to the 6 mod 23 = 2; Bob computes 8 to the 15 mod 23 = 2: both hold the shared secret 2, because g to the b to the a equals g to the a to the b. Eve sees p, g, 8 and 19; to get a she must solve 5 to the a mod 23 = 8, the discrete logarithm, easy at this size and hopeless at 2048 bits.](../../images/public_key_cryptography/diffie_hellman.svg){ width="900" }
+<figcaption>Eve sees every message and still cannot get the secret, because undoing the exponent is the hard direction.</figcaption>
+</figure>
 
 | Step | Alice | Bob | Eve sees |
 | :--- | :--- | :--- | :--- |

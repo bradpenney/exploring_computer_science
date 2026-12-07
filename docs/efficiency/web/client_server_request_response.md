@@ -61,21 +61,10 @@ Your browser is a client when it loads a page; your back-end service becomes a c
 
 Let's follow one real interaction: a user clicks "View Order" in a web app. Here's every actor the request touches.
 
-```mermaid
-sequenceDiagram
-    participant U as Browser (Front End)<br/>CLIENT
-    participant S as Your API (Back End)<br/>SERVER
-    participant P as Payments Service<br/>SERVER
-    participant D as Database
-    U->>S: GET /orders/88 (request)
-    Note over S: Authenticate, authorize
-    S->>D: Query order 88
-    D-->>S: Order row
-    S->>P: GET /charges/xyz (your API is now a CLIENT)
-    P-->>S: Charge status
-    S-->>U: 200 OK + JSON (response)
-    Note over U: Render the order
-```
+<figure markdown>
+![One request traced across four actors: the browser, your API, the database and a payments service. 1, the browser sends GET /orders/88 to your API, which authenticates and authorizes it: your API is the server to the browser. 2 and 3, your API queries the database for order 88 and gets the row. 4 and 5, your API calls GET /charges/xyz on the payments service and gets the charge status: now your API is the client. 6, your API answers the browser with 200 OK and JSON, and the browser renders the order.](../../images/client_server_request_response/roles_trace.svg){ width="900" }
+<figcaption>Client and server are roles in one exchange. Your API is a server to the browser and a client to the services it calls.</figcaption>
+</figure>
 
 Walk through it:
 

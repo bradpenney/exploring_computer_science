@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>The call stack during factorial(3). Frames are pushed one per call: factorial(3) waits on factorial(2), which waits on factorial(1), which waits on factorial(0), the base case, which returns 1. Then the stack unwinds: factorial(1) returns 1 times 1 = 1, factorial(2) returns 2 times 1 = 2, and factorial(3) returns 3 times 2 = 6.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="440" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">factorial(3): frames pile up until the base case, then unwind with answers</text>
+<ellipse cx="464.0" cy="385.0" rx="170.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="300.0,358.0 600.0,358.0 628.0,340.0 328.0,340.0" fill="#6587a2"/>
+<rect x="300.0" y="358.0" width="300.0" height="22.0" fill="#24547b"/>
+<rect x="300.0" y="358.0" width="300.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="600.0,380.0 600.0,358.0 628.0,340.0 628.0,362.0" fill="#132e43"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="462.0" y="376.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">factorial(3): waiting on factorial(2)</text>
+<line x1="260.0" y1="370.0" x2="260.0" y2="318.0" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="250.0" y="348.0" font-size="11" fill="#4299e1" text-anchor="end" font-weight="normal">call 2</text>
+<ellipse cx="464.0" cy="315.0" rx="170.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="300.0,288.0 600.0,288.0 628.0,270.0 328.0,270.0" fill="#6587a2"/>
+<rect x="300.0" y="288.0" width="300.0" height="22.0" fill="#24547b"/>
+<rect x="300.0" y="288.0" width="300.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="600.0,310.0 600.0,288.0 628.0,270.0 628.0,292.0" fill="#132e43"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="462.0" y="306.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">factorial(2): waiting on factorial(1)</text>
+<line x1="260.0" y1="300.0" x2="260.0" y2="248.0" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="250.0" y="278.0" font-size="11" fill="#4299e1" text-anchor="end" font-weight="normal">call 1</text>
+<line x1="650.0" y1="298.0" x2="650.0" y2="356.0" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="662.0" y="332.0" font-size="11" fill="#48bb78" text-anchor="start" font-weight="bold">returns 2</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="662.0" y="348.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">→ 3 × 2 = 6</text>
+<ellipse cx="464.0" cy="245.0" rx="170.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="300.0,218.0 600.0,218.0 628.0,200.0 328.0,200.0" fill="#6587a2"/>
+<rect x="300.0" y="218.0" width="300.0" height="22.0" fill="#24547b"/>
+<rect x="300.0" y="218.0" width="300.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="600.0,240.0 600.0,218.0 628.0,200.0 628.0,222.0" fill="#132e43"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="462.0" y="236.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">factorial(1): waiting on factorial(0)</text>
+<line x1="260.0" y1="230.0" x2="260.0" y2="178.0" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="250.0" y="208.0" font-size="11" fill="#4299e1" text-anchor="end" font-weight="normal">call 0</text>
+<line x1="650.0" y1="228.0" x2="650.0" y2="286.0" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="662.0" y="262.0" font-size="11" fill="#48bb78" text-anchor="start" font-weight="bold">returns 1</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="662.0" y="278.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">→ 2 × 1 = 2</text>
+<ellipse cx="464.0" cy="175.0" rx="170.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="300.0,148.0 600.0,148.0 628.0,130.0 328.0,130.0" fill="#67937a"/>
+<rect x="300.0" y="148.0" width="300.0" height="22.0" fill="#276642"/>
+<rect x="300.0" y="148.0" width="300.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="600.0,170.0 600.0,148.0 628.0,130.0 628.0,152.0" fill="#153824"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="462.0" y="166.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">factorial(0): base case, return 1</text>
+<line x1="650.0" y1="158.0" x2="650.0" y2="216.0" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="662.0" y="192.0" font-size="11" fill="#48bb78" text-anchor="start" font-weight="bold">returns 1</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="662.0" y="208.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">→ 1 × 1 = 1</text>
+<text x="200.0" y="410.0" font-size="12" fill="#4299e1" text-anchor="middle" font-weight="bold">push: one frame</text>
+<text x="200.0" y="426.0" font-size="12" fill="#4299e1" text-anchor="middle" font-weight="bold">per call</text>
+<text x="770.0" y="140.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="bold">pop: each frame</text>
+<text x="770.0" y="156.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="bold">finishes its multiply</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="462.0" y="438.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="bold">factorial(3) = 6</text>
+</svg>
