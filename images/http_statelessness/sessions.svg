@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Sessions. 1, the client posts to /login on Server 1. 2, the server stores a session record in a shared session store, mapping 7f3a… to user 42. 3, the client receives a cookie with the session ID. 4, its next request, GET /orders with the cookie, lands on Server 2. 5, that server looks the session up in the shared store: a lookup on every request, at every server. Revoking access means deleting the record.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="430" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Sessions: the server side keeps the memory, in a store every server shares</text>
+<circle cx="110" cy="230" r="26" fill="url(#eball)"/>
+<text x="110.0" y="280.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Client</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="110.0" y="298.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">cookie: sid=7f3a…</text>
+<ellipse cx="481.9" cy="260.0" rx="72.9" ry="6.1" fill="#000" fill-opacity="0.4"/>
+<polygon points="415.0,217.0 525.0,217.0 548.8,201.7 438.8,201.7" fill="#808895"/>
+<rect x="415.0" y="217.0" width="110.0" height="38.0" fill="#4a5568"/>
+<rect x="415.0" y="217.0" width="110.0" height="38.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="525.0,255.0 525.0,217.0 548.8,201.7 548.8,239.7" fill="#282e39"/>
+<text x="478.0" y="222.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Server 1</text>
+<ellipse cx="701.9" cy="260.0" rx="72.9" ry="6.1" fill="#000" fill-opacity="0.4"/>
+<polygon points="635.0,217.0 745.0,217.0 768.8,201.7 658.8,201.7" fill="#808895"/>
+<rect x="635.0" y="217.0" width="110.0" height="38.0" fill="#4a5568"/>
+<rect x="635.0" y="217.0" width="110.0" height="38.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="745.0,255.0 745.0,217.0 768.8,201.7 768.8,239.7" fill="#282e39"/>
+<text x="698.0" y="222.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Server 2</text>
+<ellipse cx="591.9" cy="415.0" rx="67.9" ry="6.1" fill="#000" fill-opacity="0.4"/>
+<polygon points="530.0,380.0 630.0,380.0 653.8,364.7 553.8,364.7" fill="#8f7fae"/>
+<rect x="530.0" y="380.0" width="100.0" height="30.0" fill="#5f498c"/>
+<rect x="530.0" y="380.0" width="100.0" height="30.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="630.0,410.0 630.0,380.0 653.8,364.7 653.8,394.7" fill="#34284d"/>
+<text x="520.0" y="400.0" font-size="12" fill="#9f7aea" text-anchor="end" font-weight="bold">Session store</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="588.0" y="432.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">7f3a… → user 42</text>
+<line x1="140.0" y1="205.0" x2="405.0" y2="205.0" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="270.0" y="196.0" font-size="11" fill="#4299e1" text-anchor="middle" font-weight="normal">1 · POST /login</text>
+<line x1="470.0" y1="262.0" x2="560.0" y2="372.0" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="470.0" y="330.0" font-size="11" fill="#4299e1" text-anchor="end" font-weight="normal" font-style="italic">2 · store the session</text>
+<path d="M405,245 C300,270 200,262 140,248" fill="none" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="270.0" y="282.0" font-size="11" fill="#4299e1" text-anchor="middle" font-weight="normal">3 · Set-Cookie: sid</text>
+<path d="M130,200 C250,90 600,90 680,185" fill="none" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="420.0" y="112.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="normal">4 · GET /orders + cookie (lands on another server)</text>
+<line x1="690.0" y1="262.0" x2="620.0" y2="372.0" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="700.0" y="330.0" font-size="11" fill="#48bb78" text-anchor="start" font-weight="bold">5 · look it up</text>
+<text x="700.0" y="346.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">every request, every server</text>
+<text x="780.0" y="420.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="bold">revoke: delete the record</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Enemy behaviour in a game as three states. Patrol moves to Chase on see_player. Chase moves to Attack on in_range, or back to Patrol on lose_player. Attack moves back to Chase on player_fled, or to Patrol on player_dead.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="390" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Enemy behaviour: each state is a mode, each event a reason to switch</text>
+<path d="M248.2,244.9 Q310.4,167.3 398.8,143.7" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="298.7" y="156.9" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">see_player</text>
+<path d="M421.8,165.1 Q359.6,242.7 271.2,266.3" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="372.4" y="262.8" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">lose_player</text>
+<path d="M493.5,141.6 Q589.6,167.3 646.8,238.7" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="595.9" y="158.2" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">in_range</text>
+<path d="M636.5,268.4 Q540.4,242.7 483.2,171.3" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="530.8" y="264.9" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">player_fled</text>
+<path d="M635.7,287.7 Q450.0,320.0 272.2,289.1" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="452.0" y="322.4" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">player_dead</text>
+<ellipse cx="220" cy="328.0" rx="37.8" ry="9.2" fill="#000" fill-opacity="0.35"/>
+<circle cx="220" cy="280" r="42" fill="#24547b" stroke="#4299e1" stroke-width="2.5"/>
+<circle cx="220" cy="280" r="42" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="220.0" y="284.7" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Patrol</text>
+<ellipse cx="450" cy="178.0" rx="37.8" ry="9.2" fill="#000" fill-opacity="0.35"/>
+<circle cx="450" cy="130" r="42" fill="#755619" stroke="#d69e2e" stroke-width="2.5"/>
+<circle cx="450" cy="130" r="42" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="134.7" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Chase</text>
+<ellipse cx="680" cy="328.0" rx="37.8" ry="9.2" fill="#000" fill-opacity="0.35"/>
+<circle cx="680" cy="280" r="42" fill="#8a4646" stroke="#fc8181" stroke-width="2.5"/>
+<circle cx="680" cy="280" r="42" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="680.0" y="284.7" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Attack</text>
+<line x1="100.0" y1="280.0" x2="168.0" y2="280.0" stroke="#a0aec0" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="94.0" y="272.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">start</text>
+</svg>
