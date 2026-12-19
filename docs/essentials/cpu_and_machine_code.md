@@ -1,7 +1,7 @@
 ---
 date: "2026-07-26 09:00"
 title: "Fetch-Decode-Execute: How CPUs Actually Run Your Code"
-description: "The CPU doesn't run Python, or Go, or anything you wrote. It runs one thing: machine code, one instruction at a time. Here's the fetch-decode-execute cycle underneath every program you've ever shipped."
+description: "CPUs never run Python or Go source; they run machine code. The fetch-decode-execute cycle, registers, and real disassembly from six languages."
 ---
 
 # What Actually Happens When Your Code Runs
@@ -34,9 +34,9 @@ description: "The CPU doesn't run Python, or Go, or anything you wrote. It runs 
     </div>
 <!-- PATHWAY_ROADMAP:END -->
 
-Profiling a hot loop and watching a flame graph collapse into one function eating 80% of CPU time is routine work. "Instructions per cycle" shows up in a `perf` report and gets nodded along to, whether or not it's fully understood. `top` shows a process pinned at 100% CPU, and it's fair to know that *something* is running — without necessarily being able to say what "running" actually means at the level the hardware experiences it.
+Profiling a hot loop and watching a flame graph collapse into one function that eats most of the CPU time is routine work. "Instructions per cycle" shows up in a `perf` report, and `top` shows a process pinned at 100% CPU. Both describe *something* running, without saying what "running" means at the level of the hardware.
 
-Here's the thing nobody tells you in a bootcamp or a framework tutorial: **your CPU has never executed a single line of Python, Go, JavaScript, or Rust.** Not once. It executes exactly one language, and it's not any language you'd recognize as one.
+The fact underneath them: **a CPU never executes a line of Python, Go, JavaScript, or Rust.** It executes exactly one language, machine code, and this page shows what that language looks like, the loop the CPU runs it with, and how each of six languages gets from source code to it.
 
 ## Where You Might Have Seen This
 
@@ -50,7 +50,7 @@ This layer shows up more often than it gets credit for:
 
 ## The Machine's Only Language
 
-A CPU is a piece of silicon wired to do one thing on a loop, forever: read a number from memory, treat that number as an instruction, and act on it. That's the whole job. The "number" is called an **opcode**, and the full vocabulary of opcodes a given CPU understands is its **instruction set architecture (ISA)**: x86-64 on most servers and laptops, ARM64 on Apple Silicon and most phones, RISC-V showing up increasingly in embedded and cloud silicon. [x86, ARM, and RISC-V](../efficiency/systems/x86_arm_risc.md) covers why those three vocabularies are genuinely different, not just different names for the same thing.
+A CPU is a piece of silicon wired to do one thing on a loop, forever: read a number from memory, treat that number as an instruction, and act on it. That's the whole job. The "number" is called an **opcode**, and the full vocabulary of opcodes a given CPU understands is its **instruction set architecture (ISA)**: x86-64 on most servers and laptops, ARM64 on Apple Silicon and most phones, and RISC-V, an open ISA used mostly in embedded chips so far. [x86, ARM, and RISC-V](../efficiency/systems/x86_arm_risc.md) covers why those three vocabularies are genuinely different, not just different names for the same thing.
 
 Every one of these opcodes does something almost insultingly small:
 
@@ -80,11 +80,13 @@ The CPU runs a loop with three steps, over and over, billions of times a second:
 2. **Decode.** Circuitry figures out what that instruction actually means: which opcode, which registers or memory addresses it touches.
 3. **Execute.** The CPU does it: an arithmetic unit adds two numbers, a comparison sets a flag, a jump overwrites the program counter with a new address.
 
-Then the program counter advances (or gets overwritten by a jump), and the cycle repeats. That's the entire mechanism. Every abstraction you work in (objects, closures, `async`/`await`, list comprehensions) is a story your language tells you about a much longer sequence of this three-step loop.
+Then the program counter advances (or gets overwritten by a jump), and the cycle repeats. Every abstraction a language offers (objects, closures, `async`/`await`, list comprehensions) is a story told about a much longer sequence of this three-step loop.
+
+Real CPUs keep the *illusion* of one instruction at a time while doing far more: a **pipeline** fetches the next instructions while earlier ones are still executing, a superscalar core issues several per clock cycle, and out-of-order execution runs independent instructions early. All of that is arranged so the results come out exactly as if the simple loop had run, which is why the simple loop remains the right model for reasoning about a program.
 
 ### Seeing It Happen
 
-Here's a function too small to hide anything, in each of the languages you're probably writing day to day. The goal is the same in every tab: get past the source code to what actually executes underneath it.
+Here's a function too small to hide anything, in each of six common languages. The goal is the same in every tab: get past the source code to what actually executes underneath it.
 
 === ":material-language-python: Python"
 
@@ -99,7 +101,7 @@ Here's a function too small to hide anything, in each of the languages you're pr
     python3 -m dis add.py
     ```
 
-    ```text title="CPython Bytecode (3.11+)"
+    ```text title="CPython 3.12 Bytecode for add"
       1           RESUME                   0
 
       2           LOAD_FAST                0 (a)
@@ -108,7 +110,9 @@ Here's a function too small to hide anything, in each of the languages you're pr
                   RETURN_VALUE
     ```
 
-    That's a real layer of indirection C never pays: CPython's own C source is what actually executes on the CPU, and *it* interprets these bytecode instructions one at a time on your behalf. This is the same syscall-adjacent overhead theme covered in [Operating System Basics](../efficiency/systems/operating_system_basics.md), here applied to every line of Python written, not just I/O.
+    `dis` on a file prints the module-level code first (the instructions that create the function), then each function; the `add` part is shown here. Exact opcodes change between versions: 3.13 fuses the two loads into one `LOAD_FAST_LOAD_FAST` instruction, and 3.14 renames it again.
+
+    That's a real layer of indirection C never pays: CPython's own compiled C code is what actually executes on the CPU, and *it* interprets these bytecode instructions one at a time on the program's behalf.
 
 === ":material-language-javascript: JavaScript"
 
@@ -124,12 +128,14 @@ Here's a function too small to hide anything, in each of the languages you're pr
     node --print-bytecode --print-bytecode-filter=add add.js
     ```
 
-    ```text title="V8 Ignition Bytecode (illustrative — exact opcodes vary by V8 version)"
-    [generating bytecode for function: add]
+    ```text title="V8 Ignition Bytecode (Node 26, trimmed; details vary by V8 version)"
+    [generated bytecode for function: add]
       Ldar a1
-      Add a0, [0]
+      Add a0, FBV[0]
       Return
     ```
+
+    `Ldar a1` loads argument `b` into V8's accumulator register, `Add a0` adds argument `a` to it, and `FBV[0]` names the feedback slot where V8 records which types it has seen, the information its JIT compiler uses later.
 
     If `add` runs often enough, V8's JIT compiler ([covered in depth here](../efficiency/compilers_vs_interpreters.md#jit-compilation-the-best-of-both)) compiles this bytecode to real machine code, skipping the interpreter entirely on later calls.
 
@@ -143,43 +149,50 @@ Here's a function too small to hide anything, in each of the languages you're pr
     }
     ```
 
-    Go compiles directly to native machine code, ahead of time. No bytecode, no interpreter, no runtime standing in between:
+    Go compiles directly to native machine code, ahead of time. There's no bytecode and no interpreter; Go's runtime (the garbage collector and goroutine scheduler) is compiled into the same binary as ordinary machine code. Add a `func main() { println(add(1, 2)) }` so the program links, then:
 
     ```bash title="Compile and Disassemble"
     go build -gcflags="-N -l" -o add add.go
-    go tool objdump -s add add
+    go tool objdump -s 'main.add' add
     ```
 
-    ```text title="Resulting x86-64 Machine Code (illustrative — exact offsets vary by Go version)"
-    TEXT main.add(SB)
-      MOVQ  AX, "".a+0(SP)
-      MOVQ  "".a+0(SP), AX
-      ADDQ  "".b+8(SP), AX
-      MOVQ  AX, "".~r2+16(SP)
-      RET
+    ```text title="Resulting x86-64 Machine Code (Go 1.27, optimizations off, addresses trimmed)"
+    TEXT main.add(SB) add.go
+      55                  PUSHQ BP
+      4889e5              MOVQ SP, BP
+      4883ec08            SUBQ $0x8, SP
+      4889442418          MOVQ AX, 0x18(SP)
+      48895c2420          MOVQ BX, 0x20(SP)
+      48c7042400000000    MOVQ $0x0, 0(SP)
+      4801d8              ADDQ BX, AX
+      48890424            MOVQ AX, 0(SP)
+      4883c408            ADDQ $0x8, SP
+      5d                  POPQ BP
+      c3                  RET
     ```
 
-    Same destination as C, different toolchain: real x86-64 opcodes, generated by `go build` instead of `gcc`.
+    Same destination as C, different toolchain: real x86-64 opcodes, generated by `go build` instead of `gcc`. Since Go 1.17, arguments arrive in registers (`a` in `AX`, `b` in `BX`); `-N -l` turns off optimization and inlining, which is why the values are also copied to the stack.
 
 === ":material-language-rust: Rust"
 
     ```rust title="add.rs" linenums="1"
-    pub fn add(a: i32, b: i32) -> i32 {
+    #[no_mangle]
+    pub extern "C" fn add(a: i32, b: i32) -> i32 {
         a + b
     }
     ```
 
-    Also compiled ahead of time to native machine code, via LLVM:
+    Also compiled ahead of time to native machine code, via LLVM. `#[no_mangle]` keeps the symbol named plain `add`, and building a shared library (`cdylib`) guarantees the function is emitted:
 
     ```bash title="Compile and Disassemble"
-    rustc -O --crate-type lib add.rs
+    rustc -O --crate-type cdylib add.rs
     objdump -d libadd.so
     ```
 
-    ```text title="Resulting x86-64 Machine Code"
-    0000000000001120 <add>:
-        1120: 8d 04 37     lea    (%rdi,%rsi,1),%eax
-        1123: c3           ret
+    ```text title="Resulting x86-64 Machine Code (addresses vary)"
+    00000000000122b0 <add>:
+       122b0: 8d 04 37     lea    (%rdi,%rsi,1),%eax
+       122b3: c3           ret
     ```
 
     Optimized Rust often compiles *smaller* than the unoptimized C++ in the last tab: `lea` computes the sum as a side effect of an address calculation, one instruction instead of several.
@@ -220,11 +233,11 @@ Here's a function too small to hide anything, in each of the languages you're pr
     }
     ```
 
-    Compile it with debug info stripped and no optimization getting cute, then disassemble the result:
+    Compile it with optimization off, so every step stays visible, then disassemble the result (`-C` turns the compiler's mangled symbol name, `_Z3addii`, back into `add(int, int)`):
 
     ```bash title="Compile and Disassemble"
     g++ -O0 -c add.cpp -o add.o
-    objdump -d add.o
+    objdump -dC add.o
     ```
 
     ```text title="Resulting x86-64 Machine Code"
@@ -240,18 +253,22 @@ Here's a function too small to hide anything, in each of the languages you're pr
       13:   c3                      ret
     ```
 
-    Fourteen instructions to add two numbers and return. `a + b` in your source isn't one operation to the hardware. It's "load `a` into a register, load `b` into a register, add them, put the result somewhere the caller can find it." The hex bytes on the left (`55`, `48 89 e5`, ...) are the literal opcodes: the numbers the fetch step reads directly out of memory. `objdump` is just translating them into names a human can read; the CPU never sees `mov` or `add`, only `48 89 e5`.
+    Nine instructions to add two numbers and return. `a + b` in source code isn't one operation to the hardware. It's "load `a` into a register, load `b` into a register, add them, put the result somewhere the caller can find it." The hex bytes on the left (`55`, `48 89 e5`, ...) are the literal opcodes: the numbers the fetch step reads directly out of memory. `objdump` translates them into names a human can read; the CPU never sees `mov` or `add`, only `48 89 e5`.
 
-Six languages, three real tiers underneath them: none of them skip the cycle from the previous section, some just pay for an extra layer of it. [Compilers vs. Interpreters](../efficiency/compilers_vs_interpreters.md#summary-table) covers exactly where that extra layer comes from and what it costs.
+Six languages, three tiers underneath them (native code, a bytecode VM with a JIT, and a bytecode interpreter): none of them skip the cycle from the previous section, and some pay for an extra layer of it. [Compilers vs. Interpreters](../efficiency/compilers_vs_interpreters.md#summary-table) covers exactly where that extra layer comes from and what it costs.
 
 ## Why This Matters for Production Code
 
+Four everyday production facts follow directly from the loop:
+
 - **"CPU-bound" has a literal meaning.** When a profiler says your service is CPU-bound, it means the fetch-decode-execute loop is the bottleneck, not I/O wait. Optimizing means reducing the *number of instructions* on the hot path, or making each one cheaper (better cache locality, fewer branches the CPU predicts wrong).
 - **Interpreter overhead is real overhead.** A Python interpreter is a C program running its own fetch-decode-execute-shaped loop *on top of* the hardware's: for every bytecode instruction in your `.pyc`, it fetches, decodes, and executes a chunk of C that then does the real work. That's an extra layer of indirection your compiled Go service doesn't pay for, and it's the actual mechanism behind "Python is slower than Go," not a vague reputation.
-- **"Compiled for the wrong architecture" is a same-day production incident.** A binary built for x86-64 contains x86-64 opcodes. An ARM64 CPU's decode stage doesn't recognize them. It's not slow, it's meaningless. This is why multi-arch container images exist, and why "works on my Intel Mac, crashes on the M-series build server" is a machine-code problem wearing a Docker costume.
+- **"Compiled for the wrong architecture" is a same-day production incident.** A binary built for x86-64 contains x86-64 opcodes, and an ARM64 CPU's decode stage can't run them at all (the kernel refuses with `exec format error`). This is why multi-architecture container images exist, and why "works on an Intel laptop, fails on the ARM build server" is a machine-code problem wearing a container costume.
 - **Branch-heavy code has a real, measurable cost.** Modern CPUs guess which way an `if` will go before they know, so they can keep the pipeline full: a wrong guess means throwing away work. This is why "the fast path should be the common path" is engineering advice with a mechanism behind it, not superstition.
 
 ## Technical Interview Context
+
+Two interview questions turn on this layer:
 
 - **"Why is Python slower than C for CPU-bound work?":** the honest answer isn't "Python is interpreted" as a fact to recite; it's that CPython's bytecode interpreter is itself a compiled C program executing its own fetch-decode-execute loop for every one of your bytecode instructions, adding a full layer of indirection C code skipped entirely.
 - **"What does 'undefined behavior' actually mean in C?":** often, it means the compiler generated a machine instruction sequence that assumed something about your program (like signed integer overflow never happening) that turned out to be false, and there's no fetch-decode-execute step that checks for it. The hardware does exactly what the instructions say, even when the instructions encode a mistake.
@@ -263,7 +280,7 @@ Six languages, three real tiers underneath them: none of them skip the cycle fro
     Looking at the C++ tab's disassembly, why are there instructions to save `%rbp` (`push %rbp` / `mov %rsp,%rbp`) that have nothing to do with adding two numbers?
 
     ??? tip "Solution"
-        Those instructions set up a **stack frame**: bookkeeping so the function can find its own local variables and arguments, and so the caller's stack frame is preserved and restorable when this function returns. It's the machine-code reality behind every function call you've ever made; the calling convention has to be built out of the same `mov`/`push`/`call`/`ret` vocabulary as everything else. [The Stack, the Heap, and Virtual Memory](stack_heap_virtual_memory.md) covers what that stack actually is.
+        Those instructions set up a **stack frame**: bookkeeping so the function can find its own local variables and arguments, and so the caller's stack frame is preserved and restorable when this function returns. It's the machine-code reality behind every function call; the calling convention has to be built out of the same `mov`/`push`/`call`/`ret` vocabulary as everything else. [The Stack, the Heap, and Virtual Memory](stack_heap_virtual_memory.md) covers what that stack actually is.
 
 ??? question "Practice Problem 2: Same Source, Different Machine Code"
 

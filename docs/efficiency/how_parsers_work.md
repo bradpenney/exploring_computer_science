@@ -1,7 +1,7 @@
 ---
 date: "2025-12-22 22:21"
 title: How Parsers Work - From Raw Text to Meaning
-description: "From raw text to meaning: How parsers use grammars to understand code and data."
+description: "How parsers turn raw text into trees: lexing, grammars, recursive descent, ASTs, and why the parse boundary matters for SQL injection."
 ---
 # How Parsers Work
 
@@ -35,9 +35,9 @@ description: "From raw text to meaning: How parsers use grammars to understand c
 
 Every time you call `json.loads()`, `yaml.safe_load()`, or `JSON.parse()`, a parser runs. Every time Python reports `SyntaxError: unexpected indent` or Go says `syntax error: unexpected {`, a parser has analyzed your code and found the exact point where it stopped making sense. Every SQL query you write is parsed before it touches a database.
 
-**Parsers are everywhere in your stack — and understanding how they work makes you better at every tool built on top of one.**
+**Parsers are everywhere in a production stack, and every tool built on one is easier to use once the parser is understood.**
 
-Parsing is the process of analyzing text according to a formal grammar. It's how Python knows that `print("hello")` is valid but `print("hello` isn't. It's how browsers turn HTML into a DOM tree. It's how your config files become data structures your code can use.
+Parsing is the process of analyzing text according to a formal grammar. It's how Python knows that `print("hello")` is valid but `print("hello` isn't, how browsers turn HTML into a DOM (Document Object Model) tree, and how config files become data structures. This page follows text through the two stages, lexing and parsing, builds a working recursive descent parser, and then looks at ambiguity, parsing strategies, and the parsers in everyday tools.
 
 !!! info "Learning Objectives"
 
@@ -47,50 +47,50 @@ Parsing is the process of analyzing text according to a formal grammar. It's how
     - Read a grammar rule and trace how a recursive descent parser uses it to process input
     - Distinguish a concrete syntax tree from an abstract syntax tree (AST)
     - Implement a simple recursive descent parser for arithmetic expressions
-    - Explain how operator precedence is encoded in grammar structure — not as special-case logic
+    - Explain how operator precedence is encoded in grammar structure rather than special-case logic
 
 ## Where You Might Have Seen This
 
-Parsers run constantly behind the scenes in your daily work:
+Parsers run behind the scenes in everyday engineering work:
 
-- **Language runtimes** — Python, Go, Node.js, the JVM all parse your source code before executing it
-- **JSON and YAML** — `json.loads()`, `yaml.safe_load()`, `JSON.parse()` are all parser calls
-- **SQL** — every query goes through a parser before the query planner optimizes it
-- **HTML/DOM** — browsers parse HTML into a tree structure; `BeautifulSoup` wraps a parser
-- **Template engines** — Jinja2, Handlebars, Helm charts all parse template syntax
-- **Config formats** — Docker Compose, Kubernetes manifests, Terraform HCL, `.toml` files
-- **GraphQL** — every incoming query is parsed against the schema grammar
-- **Your IDE** — syntax highlighting, autocomplete, and linting all use parsers in real time
+- **Language runtimes:** Python, Go, Node.js, and the Java compiler all parse source code before anything runs
+- **JSON and YAML:** `json.loads()`, `yaml.safe_load()`, `JSON.parse()` are all parser calls
+- **SQL:** every query goes through a parser before the query planner optimizes it
+- **HTML and the DOM:** browsers parse HTML into a tree structure; `BeautifulSoup` wraps a parser
+- **Template engines:** Jinja2, Handlebars, and Go's `text/template` all parse template syntax
+- **Config formats:** Docker Compose files, Kubernetes manifests, Terraform's HCL (HashiCorp Configuration Language), `.toml` files
+- **GraphQL:** every incoming query is parsed, then validated against the schema
+- **Editors and IDEs:** syntax highlighting, autocomplete, and linting all use parsers in real time
 
 ## Why This Matters for Production Code
 
+Four parts of a production stack sit directly on a parser:
+
 === ":material-code-braces: Language Runtimes"
 
-    Every `SyntaxError: unexpected indent` or `unexpected token` message comes from a parser. The line and column numbers pinpoint exactly where the parser was in the input stream when it failed. Run `python -m ast your_file.py` to print the full parse tree for any Python file — the same structure the runtime uses to execute your code.
+    Every `SyntaxError: unexpected indent` or `unexpected token` message comes from a parser. The line and column numbers pinpoint where the parser was in the input stream when it failed. Run `python -m ast your_file.py` (Python 3.9+) to print the abstract syntax tree for any Python file, the structure CPython compiles to bytecode.
 
-    Understanding parsers means understanding what your error messages are actually telling you.
+    Knowing what the parser was doing is what makes those error messages readable.
 
 === ":material-file-cog: Config File Formats"
 
-    YAML, JSON, TOML, HCL, XML — every configuration format in your infrastructure stack is parsed on every deployment. Docker Compose, Kubernetes manifests, Terraform, Helm charts all go through parsers before they do anything. When Kubernetes rejects your manifest with a YAML parsing error, you've violated the grammar.
-
-    The error message quality (and your ability to read it) depends on understanding what a parser does with your input.
+    YAML, JSON, TOML, HCL, XML: every configuration format in an infrastructure stack is parsed on every deployment. Docker Compose files, Kubernetes manifests, and Terraform configurations all go through parsers before they do anything. When `kubectl` rejects a manifest with a YAML parsing error, the file has broken the grammar, and the error's line and column say where.
 
 === ":material-database: Query Languages"
 
     Every SQL query is parsed before it touches a database. The query planner that decides whether to use an index or a full table scan operates on the parsed AST. GraphQL servers parse every incoming query against the schema grammar. ORMs generate SQL strings that get parsed again on the database side.
 
-    Understanding parsers explains why query structure matters and why parameterized queries are safer than string interpolation.
+    The parse step also explains why parameterized queries are safer than string interpolation, covered in the next tab.
 
 === ":material-shield: Security Boundaries"
 
-    SQL injection, XSS, and template injection attacks all exploit the gap between what a developer thinks a parser will do with input and what it actually does. The parser boundary — where input transitions from data to structure — is where these vulnerabilities live.
+    SQL injection, cross-site scripting (XSS), and template injection attacks all exploit the gap between what a developer thinks a parser will do with input and what it actually does. The parse boundary, where input turns from data into structure, is where these vulnerabilities live.
 
-    Parameterized queries work because they keep user input outside the parse boundary. Understanding parsers is foundational to writing code that handles untrusted input safely.
+    Parameterized queries work because they keep user input outside the parse boundary: the query is parsed first, and the values are bound afterward, as data. The [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html) makes this its first defense.
 
 ## Why Is Parsing Necessary?
 
-Computers can't directly understand text—not even simple code like `x = 2 + 3`. Here's why parsing is essential:
+To a computer, source code is just a string of characters, even something as simple as `x = 2 + 3`. Parsing is what gives it structure.
 
 **The Problem: Text is ambiguous and unstructured**
 
@@ -109,7 +109,7 @@ Imagine trying to execute code directly from text:
 - `"if (x > 5) print(x)"` - Where does the condition end and the body begin?
 - `"func(a, b)"` - How do you know `func` is a function call and `a, b` are arguments?
 
-You'd need custom logic for every possible code pattern. It's chaos.
+Without a general method, every possible code pattern would need custom logic.
 
 **The Solution: Structured Representation**
 
@@ -124,7 +124,7 @@ Without parsing, you can't compile, execute, or even validate code. It's the bri
 
 ## The Big Picture
 
-When a compiler or interpreter processes your code, it goes through three stages:
+A compiler or interpreter processes source code in three stages:
 
 <figure markdown>
 ![One line of code, x = 2 + 3 * 4, through all three stages. The lexer turns the characters into a flat list of tokens: IDENTIFIER x, EQUALS, NUMBER 2, PLUS, NUMBER 3, STAR, NUMBER 4. The parser turns the tokens into a tree: = at the root with x and +; + with 2 and *; * with 3 and 4. Because * sits deeper than +, it is evaluated first, and the interpreter produces x = 14.](../images/how_parsers_work/pipeline.svg){ width="900" }
@@ -137,15 +137,11 @@ When a compiler or interpreter processes your code, it goes through three stages
 | **Parser** | Tokens | Parse Tree / AST | Builds a tree structure from tokens<br/>Example: Tokens → Tree with assignment node |
 | **Compiler/Interpreter** | Parse Tree / AST | Result | Executes or compiles the tree<br/>Example: Tree → machine code or output |
 
-!!! info "What is AST?"
-
-    **AST** stands for **Abstract Syntax Tree** - a simplified tree structure representing the code's meaning and structure, without unnecessary syntax details. More details below!
-
-We'll focus on the first two stages: lexing and parsing.
+An **abstract syntax tree (AST)** is a simplified tree of the code's structure, without punctuation and other syntax details; [Parse Trees vs Abstract Syntax Trees](#parse-trees-vs-abstract-syntax-trees) below compares it with the full parse tree. This page covers the first two stages, lexing and parsing; [Compilers vs. Interpreters](compilers_vs_interpreters.md) covers the third.
 
 ## Stage 1: Lexical Analysis (Lexing)
 
-The **lexer** (or tokenizer) breaks raw text into meaningful chunks called **tokens**. It's like turning a stream of characters into a stream of words.
+The **lexer** (or tokenizer) breaks raw text into meaningful chunks called **tokens**, turning a stream of characters into a stream of words.
 
 ### What Tokens Look Like
 
@@ -161,29 +157,66 @@ For the expression `total = price * 2 + tax`:
 | PLUS | "+" |
 | IDENTIFIER | "tax" |
 
-The lexer doesn't understand grammar — it just recognizes patterns. "Is this a number? A keyword? An operator?" That's all it asks. Simple creature, the lexer.
+The lexer doesn't understand grammar; it only recognizes patterns. "Is this a number? A keyword? An operator?" is all it asks.
 
 ### Lexer Implementation
 
-Lexers are typically implemented as [Finite State Machines](finite_state_machines.md) and use [Regular Expressions](regular_expressions.md) to define token patterns:
+Lexers are typically implemented as [finite state machines](finite_state_machines.md), with [regular expressions](regular_expressions.md) defining the token patterns:
 
 <figure markdown>
 ![The lexer as a state machine. From Start, a digit moves to InNumber, which loops on digits and returns to Start on whitespace, emitting NUMBER. A letter moves to InIdent, which loops on letters and digits and returns to Start on whitespace, emitting IDENTIFIER. In Start, the operators +, * and = emit PLUS, STAR and EQUALS, and whitespace is skipped.](../images/how_parsers_work/lexer_fsm.svg){ width="900" }
 <figcaption>A lexer is a state machine: it reads characters until a word ends, emits a token, and starts again.</figcaption>
 </figure>
 
-This produces a **list of tokens**, where each token is a tuple of `(TOKEN_TYPE, VALUE)`. The lexer has broken the input string into meaningful pieces that the parser can work with.
+In Python, a working lexer is a few lines around one regular expression:
+
+```python title="A Regex-Driven Lexer" linenums="1"
+import re
+
+TOKEN_SPEC = [  # (1)!
+    ("NUMBER", r"\d+"),
+    ("IDENTIFIER", r"[A-Za-z_]\w*"),
+    ("PLUS", r"\+"), ("MINUS", r"-"), ("STAR", r"\*"), ("SLASH", r"/"),
+    ("LPAREN", r"\("), ("RPAREN", r"\)"), ("EQUALS", r"="),
+    ("SKIP", r"\s+"),
+]
+MASTER = re.compile("|".join(f"(?P<{name}>{pat})" for name, pat in TOKEN_SPEC))  # (2)!
+
+
+def tokenize(text):
+    tokens, pos = [], 0
+    while pos < len(text):
+        m = MASTER.match(text, pos)  # (3)!
+        if not m:
+            raise SyntaxError(f"Unexpected character {text[pos]!r} at column {pos}")
+        if m.lastgroup != "SKIP":  # (4)!
+            tokens.append((m.lastgroup, m.group()))
+        pos = m.end()
+    return tokens
+
+
+print(tokenize("total = price * 2 + tax"))
+# [('IDENTIFIER', 'total'), ('EQUALS', '='), ('IDENTIFIER', 'price'),
+#  ('STAR', '*'), ('NUMBER', '2'), ('PLUS', '+'), ('IDENTIFIER', 'tax')]
+```
+
+1. One regular expression per token type; order matters when two patterns could match the same text
+2. Combine them into one alternation of named groups, so a single match finds the next token of any type
+3. Match at the current position only; the regex engine is the state machine from the figure
+4. `lastgroup` names the token type that matched; whitespace is recognized, then dropped
+
+This produces a **list of tokens**, where each token is a tuple of `(TOKEN_TYPE, VALUE)`: the pieces the parser works with.
 
 ## Stage 2: Parsing
 
-The **parser** takes tokens and builds a structured representation—usually a tree—according to the grammar rules.
+The **parser** takes tokens and builds a structured representation, usually a tree, according to the grammar rules.
 
 ### Why Trees?
 
 A flat list of tokens doesn't capture the **structure** and **relationships** in code. Consider `2 + 3 * 4`:
 
-- As tokens: `[NUM:2, PLUS, NUM:3, STAR, NUM:4]` - just a flat sequence
-- As a tree: Shows that `3 * 4` happens first (nested deeper), then `2 +` the result
+- As tokens: `[NUM:2, PLUS, NUM:3, STAR, NUM:4]`, just a flat sequence
+- As a tree: `3 * 4` sits deeper, so it happens first, and then `2 +` the result
 
 Trees naturally represent:
 
@@ -192,25 +225,92 @@ Trees naturally represent:
 3. **Grammar rules**: Each tree node represents a grammar rule being applied
 4. **Evaluation order**: Walk the tree to know what to compute when
 
-Without a tree, you'd need complex logic to figure out "which operation happens first?" The tree makes it obvious—start at the leaves, work up to the root.
+Without a tree, "which operation happens first?" would need complex logic. The tree makes it plain: start at the leaves and work up to the root.
 
-??? tip "Connection to BNF and RTN"
+??? tip "Connection to BNF"
 
-    BNF and RTN are grammar notations that formally **describe** valid syntax. The parser uses those rules to **build** the tree:
+    BNF (Backus–Naur Form) is the standard notation for writing a grammar: a set of rules that formally **describe** valid syntax. The parser uses those rules to **build** the tree:
 
-    - **Each BNF rule becomes a tree node**: When the parser applies `<expression> ::= <term> "+" <term>`, it creates an expression node with two term children
-    - **RTN paths trace tree construction**: Following an RTN from start to end corresponds to building a subtree
-    - **Recursion in grammar = Recursion in tree**: Nested expressions in code become nested nodes in the tree
+    - **Each rule applied becomes a tree node:** when the parser applies `<expression> ::= <term> "+" <term>`, it creates an expression node with two term children
+    - **Recursion in the grammar becomes recursion in the tree:** nested expressions in code become nested nodes
 
-    The grammar is the blueprint; the tree is the structure built from that blueprint. The parser is the construction worker following the plans. See the Mastery section for the full formal treatment of grammars.
+    The grammar is the blueprint, the tree is the structure built from it, and the parser is what follows the plans. Extended BNF (EBNF) adds shorthand like `*` for repetition, used in the grammar below.
+
+### A Recursive Descent Parser
+
+Recursive descent turns each grammar rule into one function. Here is the grammar for arithmetic, in the notation the rest of this page uses:
+
+```text title="Arithmetic Expression Grammar"
+expression → term (("+" | "-") term)*
+term       → factor (("*" | "/") factor)*
+factor     → NUMBER | "(" expression ")"
+```
+
+Precedence lives in the nesting: `expression` is built from `term`s, and `term`s from `factor`s, so `*` binds tighter than `+` without any special-case logic. The parser mirrors the grammar line for line:
+
+```python title="Recursive Descent Parser for Arithmetic" linenums="1"
+class Parser:
+    def __init__(self, tokens):
+        self.tokens, self.pos = tokens, 0
+
+    def current_token(self):
+        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
+
+    def consume(self, expected_type):  # (1)!
+        token = self.current_token()
+        if token is None or token[0] != expected_type:
+            raise SyntaxError(f"Expected {expected_type}, got {token}")
+        self.pos += 1
+        return token
+
+    def parse_expression(self):  # (2)!
+        node = self.parse_term()
+        while self.current_token() and self.current_token()[0] in ("PLUS", "MINUS"):
+            op = self.consume(self.current_token()[0])[1]
+            node = ("binop", op, node, self.parse_term())
+        return node
+
+    def parse_term(self):  # (3)!
+        node = self.parse_factor()
+        while self.current_token() and self.current_token()[0] in ("STAR", "SLASH"):
+            op = self.consume(self.current_token()[0])[1]
+            node = ("binop", op, node, self.parse_factor())
+        return node
+
+    def parse_factor(self):  # (4)!
+        token = self.current_token()
+        if token and token[0] == "NUMBER":
+            self.consume("NUMBER")
+            return ("number", int(token[1]))
+        if token and token[0] == "LPAREN":
+            self.consume("LPAREN")
+            node = self.parse_expression()  # (5)!
+            self.consume("RPAREN")
+            return node
+        raise SyntaxError(f"Expected a number or '(', got {token}")
+
+
+print(Parser(tokenize("2 + 3 * 4")).parse_expression())
+# ('binop', '+', ('number', 2), ('binop', '*', ('number', 3), ('number', 4)))
+print(Parser(tokenize("(2 + 3) * 4")).parse_expression())
+# ('binop', '*', ('binop', '+', ('number', 2), ('number', 3)), ('number', 4))
+```
+
+1. Every token is checked against what the grammar expects at this point; a mismatch is a syntax error
+2. `expression → term (("+" | "-") term)*`: the loop handles a chain like `1 + 2 - 3`, building the tree left to right
+3. `term` has the same shape one level down, which is what gives `*` and `/` higher precedence
+4. `factor` is the base case: a number, or a parenthesized sub-expression
+5. The recursion: parentheses send the parser back to the top rule, which is how nesting of any depth works with a fixed set of functions
+
+The `while` loops are why the grammar is written with `(...)*` instead of the left-recursive `expression → expression "+" term`: a recursive descent function for a left-recursive rule would call itself before consuming any token, and recurse forever.
 
 ### Parse Trees vs Abstract Syntax Trees
 
 **Parse Tree (Concrete Syntax Tree):** Shows every grammar rule applied.
 
-**Abstract Syntax Tree (AST):** Simplified tree focusing on meaning, not syntax.
+**Abstract Syntax Tree (AST):** A simplified tree focused on meaning rather than syntax.
 
-For `2 + 3 * 4`:
+For `2 + 3 * 4`, using the grammar above:
 
 ```text title="Concrete Syntax Tree"
          Expression
@@ -221,11 +321,9 @@ For `2 + 3 * 4`:
     |                   |
   Factor        +-------+-------+
     |           |       |       |
-   '2'        Term     '*'   Factor
-               |
-            Factor              '4'
-               |
-              '3'
+   '2'        Factor   '*'   Factor
+                |               |
+               '3'             '4'
 ```
 
 ```text title="Abstract Syntax Tree"
@@ -236,22 +334,21 @@ For `2 + 3 * 4`:
         3   4
 ```
 
-The AST is what most compilers actually work with.
+The AST is what most compilers actually work with. At the far end of the spectrum, Lisp-family languages such as Scheme write code as nested lists in prefix notation, `(+ 2 (* 3 4))`, so the written code already *is* the tree: the parentheses mark every node, and no precedence rules are needed.
 
-!!! tip "Scheme: Where Parse Tree = AST"
-    In Scheme & Parse Trees, you'll see a language where the written code *is* the AST. Because Scheme uses prefix notation with explicit parentheses `(+ 1 (* 2 3))`, there is no ambiguity, and the parse tree matches the code structure 1:1.
+??? tip "Why ASTs Drop Punctuation"
 
-!!! info "Why ASTs Drop Punctuation"
-
-    Notice how the AST doesn't include parentheses, commas, or semicolons? That's intentional. Once you've parsed the code and built the tree structure, punctuation has served its purpose—it told the parser how to group things.
+    The AST above has no parentheses, commas, or semicolons, by design. Once the tree is built, punctuation has served its purpose: it told the parser how to group things.
 
     **What gets dropped:**
+
     - Parentheses `()` - the tree structure already shows grouping
     - Commas `,` - already represented as multiple children
     - Semicolons `;` - just statement separators, not meaningful after parsing
     - Keywords like `then`, `do` - the tree node type already captures the meaning
 
     **What gets kept:**
+
     - Operators `+`, `-`, `*` - needed to know which operation to perform
     - Literals `42`, `"hello"` - the actual values
     - Identifiers `x`, `foo` - variable and function names
@@ -260,25 +357,27 @@ The AST is what most compilers actually work with.
 
 ??? tip "SQL Execution Plans: A Related Concept"
 
-    If you've worked with databases, you might recognize tree structures from SQL execution plans. They're related but different:
+    SQL execution plans are trees too. They're related to ASTs but different:
 
     **Parse Tree/AST** (what parsers build):
+
     - Represents the **syntactic structure** of the code
     - Shows what the query *means* grammatically
     - Created during parsing (before execution)
 
     **Execution Plan** (what query optimizers build):
+
     - Represents the **execution strategy** for running the query
     - Shows *how* to efficiently execute the query (which indexes, join order, etc.)
     - Created after parsing, during query optimization
 
     The full pipeline is: `SQL text → Lexer → Parser → AST → Query Optimizer → Execution Plan → Results`
 
-    When database administrators tune queries by examining execution plans, they're looking at a tree structure that comes *after* parsing—it's the optimized plan for executing the already-parsed query. Both are trees showing hierarchical operations, but the AST captures syntax while the execution plan captures runtime strategy.
+    Tuning a query by examining its execution plan means looking at a tree that comes *after* parsing: the optimized plan for executing the already-parsed query. Both are trees showing hierarchical operations, but the AST captures syntax while the execution plan captures runtime strategy.
 
 ## Grammar Ambiguity
 
-Some grammars are **ambiguous**—they allow multiple valid parse trees for the same input. This is a problem because the program's meaning becomes unclear.
+Some grammars are **ambiguous**: they allow more than one valid parse tree for the same input. This is a problem because the program's meaning becomes unclear.
 
 ### The Classic Example: Dangling Else
 
@@ -292,33 +391,37 @@ Consider this grammar for if-statements:
 
 Now parse this code:
 
-```
+```text
 if a then if b then x else y
 ```
 
 **Two valid parse trees exist:**
 
 **Interpretation 1:** The `else` belongs to the inner `if`:
-```
+
+```text
 if a then (if b then x else y)
 ```
 
 **Interpretation 2:** The `else` belongs to the outer `if`:
-```
+
+```text
 if a then (if b then x) else y
 ```
 
-Both are valid according to the grammar! This is the **Dangling Else** problem.
+Both are valid according to the grammar. This is the **dangling else** problem.
 
 ### How Languages Solve It
 
-Most languages resolve this through **precedence rules**:
+Languages resolve it in one of three ways:
 
-1. **Convention**: The `else` matches the nearest unmatched `if` (Interpretation 1)
-2. **Require explicit delimiters**: Python uses indentation; C uses braces `{ }`
-3. **Require `end` keywords**: Pascal and Ada make all blocks explicit
+1. **Convention:** the `else` matches the nearest unmatched `if` (Interpretation 1). C, Java, and JavaScript do this, and braces `{ }` let a programmer force the other reading
+2. **Make blocks unambiguous by layout:** Python's indentation shows which `if` each `else` belongs to
+3. **Require closing keywords:** Ada (`end if`), Ruby (`end`), and the shell (`fi`) close every `if`, so the question never arises
 
 ### Why Ambiguity Matters for Parsing
+
+An ambiguous grammar is more than a theoretical flaw:
 
 - **Parsers must make choices**: When faced with ambiguity, the parser picks one interpretation (usually via precedence rules)
 - **Different parsers might choose differently**: Without explicit rules, two implementations could parse the same code differently
@@ -328,9 +431,11 @@ Most languages resolve this through **precedence rules**:
 
 ## Parsing Strategies
 
-Not all grammars are equally easy to parse, and different approaches have different trade-offs. Think of parsing strategies like different tools in a toolbox—a hammer for some jobs, a screwdriver for others.
+Not all grammars are equally easy to parse, and different approaches have different trade-offs.
 
 ### Choosing Your Approach
+
+The choice turns on the grammar, the error messages needed, and who writes the parser.
 
 **Why Different Strategies?**
 
@@ -347,24 +452,24 @@ Different parsing strategies exist because:
 | Situation | Recommended Strategy | Why? |
 |:----------|:--------------------|:-----|
 | **Writing by hand** | Top-down (Recursive Descent) | Easy to understand, maps directly to grammar, good error messages |
-| **Using a parser generator** | Bottom-up (LR/LALR) | More powerful, handles more grammars, tools do the hard work |
+| **Using a parser generator** | Bottom-up (LR/LALR) or PEG | Handles more grammars; the tool does the hard work |
 | **Simple expressions** | Top-down | Quick to implement, sufficient for most expression grammars |
-| **Complex language (C, Java)** | Bottom-up (via tool) | Handles complex grammar features, proven at scale |
-| **Educational purposes** | Top-down | Easier to understand and trace execution |
+| **Production compilers** | Hand-written recursive descent | GCC, Clang, `javac`, Go, and Rust all use one, for control over error messages and recovery |
+| **Learning** | Top-down | Easier to understand and trace |
 
 For most projects: start with **recursive descent** (top-down) because it's intuitive. Only reach for more powerful strategies when you hit limitations.
 
-**Top-down (LL) parsers** start with the goal (e.g., "program") and work down to terminals. Recursive descent is the most common variant — each grammar rule becomes a function. It's intuitive, easy to debug, and produces clear error messages.
+**Top-down (LL) parsers** start with the goal (such as "program") and work down to terminals. Recursive descent is the most common variant, with each grammar rule becoming a function, as in the parser above. It's intuitive, easy to debug, and produces clear error messages, which is why GCC moved its C and C++ front ends from a Bison-generated parser to hand-written recursive descent in the mid-2000s. CPython is the notable exception that uses a generator: since Python 3.9 its parser is generated from a PEG (parsing expression grammar), [PEP 617](https://peps.python.org/pep-0617/).
 
-**Bottom-up (LR) parsers** start with terminals and work up, deferring decisions until more context is available. They handle more complex grammars but are harder to write by hand. Parser generators like [YACC](https://en.wikipedia.org/wiki/Yacc) and [GNU Bison](https://www.gnu.org/software/bison/) automate the hard parts.
+**Bottom-up (LR) parsers** start with terminals and work up, deferring decisions until more context is available. They handle a larger class of grammars (including left-recursive rules) but are impractical to write by hand. Parser generators like [YACC](https://en.wikipedia.org/wiki/Yacc) and [GNU Bison](https://www.gnu.org/software/bison/) build the tables automatically; PostgreSQL's SQL parser is a Bison grammar.
 
 ## Working with Parse Trees
 
-Once you have a parse tree or AST, you need to do something with it—evaluate it, compile it, or analyze it. This section covers common operations.
+Once a parse tree or AST exists, something has to use it: evaluate it, compile it, or analyze it.
 
 ### Evaluating the AST
 
-Once you have an AST, you can walk it to compute results:
+Walking the AST computes the result, with the same recursion the parser used to build it:
 
 === ":material-language-python: Python"
 
@@ -385,7 +490,7 @@ Once you have an AST, you can walk it to compute results:
 
         raise ValueError(f"Unknown node type: {node[0]}")
 
-    # Using our earlier AST
+    # The AST the parser produced for "2 + 3 * 4"
     ast = ('binop', '+', ('number', 2), ('binop', '*', ('number', 3), ('number', 4)))
     print(evaluate(ast))  # 14
     ```
@@ -405,7 +510,7 @@ This tree-walking interpreter is the simplest approach. Real interpreters might:
 
 ### Error Handling
 
-Good parsers give helpful error messages:
+Good parsers give helpful error messages, which means `consume()` should say *where* it failed. With line and column numbers recorded during lexing ([Challenge 3](#practice-problems) below), it can:
 
 ```python title="Error Handling in Parser" linenums="1"
 def consume(self, expected_type):
@@ -428,17 +533,17 @@ def consume(self, expected_type):
 More sophisticated parsers can:
 
 - **Recover** from errors and continue parsing
-- **Suggest** corrections ("Did you mean...?"')
+- **Suggest** corrections ("Did you mean...?")
 - **Highlight** the exact location of the problem
 
 ## Parser Generators
 
-Writing parsers by hand is educational, but for real projects, consider parser generators:
+For a new format or a domain-specific language (DSL), a parser generator often saves writing the parser by hand:
 
 | Tool | Language | Grammar Style |
 |:-----|:---------|:--------------|
 | **[ANTLR](https://www.antlr.org/)** | Java, Python, etc. | EBNF-like |
-| **[PLY](https://www.dabeaz.com/ply/)** | Python | YACC-like |
+| **[PLY](https://github.com/dabeaz/ply)** | Python | YACC-like (archived in 2025; no longer maintained) |
 | **[Lark](https://github.com/lark-parser/lark)** | Python | EBNF |
 | **[Peggy](https://peggyjs.org/)** (formerly PEG.js) | JavaScript | PEG |
 | **[GNU Bison](https://www.gnu.org/software/bison/)** | C/C++ | YACC |
@@ -452,7 +557,7 @@ from lark import Lark
 
 grammar = """  # (1)!
     start: expr  # (2)!
-    expr: term (("|"|"-") term)*  # (3)!
+    expr: term (("+"|"-") term)*  # (3)!
     term: factor (("*"|"/") factor)*  # (4)!
     factor: NUMBER | "(" expr ")"  # (5)!
     NUMBER: /\d+/  # (6)!
@@ -465,7 +570,7 @@ print(tree.pretty())
 ```
 
 1. Define grammar using EBNF-like syntax as a multi-line string
-2. Entry point of the grammar - must start with an expression
+2. Entry point of the grammar: the input must be one expression
 3. Expression handles lowest precedence: addition and subtraction
 4. Term handles higher precedence: multiplication and division
 5. Factor handles highest precedence: numbers and parenthesized expressions
@@ -475,28 +580,30 @@ print(tree.pretty())
 
 ## Real-World Parsing
 
+Three parsers in everyday use, from easiest to hardest:
+
 === ":material-code-json: JSON Parser"
 
-    JSON is simple enough to parse by hand:
+    JSON is simple enough to parse by hand. Its grammar, abridged:
 
-    ```
+    ```text
     value   = object | array | string | number | "true" | "false" | "null"
     object  = "{" [ pair { "," pair } ] "}"
     pair    = string ":" value
     array   = "[" [ value { "," value } ] "]"
     ```
 
-    Most languages have built-in JSON parsers because it's so common. The grammar is regular enough that a hand-written recursive descent parser works well.
+    Most languages have built-in JSON parsers because it's so common. The grammar is small, needs only one token of lookahead, and is recursive (`value` contains `object`, which contains `value`), so a hand-written recursive descent parser fits it exactly. That recursion is also why JSON isn't a regular language: no regex can validate arbitrarily nested JSON.
 
 === ":material-language-html5: HTML Parser"
 
-    HTML is messy—browsers handle malformed HTML gracefully. Real HTML parsers use complex error recovery:
+    HTML is messy, and browsers are required to handle malformed HTML. Real HTML parsers use elaborate error recovery:
 
     ```html title="Malformed HTML Example" linenums="1"
     <p>This is <b>bold and <i>italic</b> text</i>
     ```
 
-    Technically invalid, but browsers render it anyway! The web is wild.
+    Invalid, but every browser renders it the same way, because the [HTML standard](https://html.spec.whatwg.org/multipage/parsing.html) specifies exactly how to recover from misnested tags (the "adoption agency algorithm").
 
     **Why HTML parsing is hard:**
 
@@ -506,13 +613,11 @@ print(tree.pretty())
 
 === ":material-code-braces: Programming Language Parsers"
 
-    Modern language parsers are sophisticated:
+    Modern language parsers go well beyond accept-or-reject:
 
-    **Error recovery** — IDE features like syntax highlighting and autocomplete work even with incomplete/invalid code
-
-    **Incremental parsing** — Fast re-parsing on edits by only updating changed parts of the tree
-
-    **Loose parsing** modes — Handle incomplete code during typing for real-time feedback
+    - **Error recovery:** syntax highlighting and autocomplete keep working on incomplete or invalid code
+    - **Incremental parsing:** re-parsing on each edit updates only the changed parts of the tree (Tree-sitter, used by many editors, is built around this)
+    - **Fault-tolerant modes:** half-typed code still produces a usable tree for real-time feedback
 
 ## Technical Interview Context
 
@@ -520,7 +625,7 @@ Parsers come up in security-focused interviews (injection attacks) and in any di
 
 ??? question "Why does parameterized SQL prevent SQL injection?"
 
-    SQL injection exploits the parser boundary: user input is treated as SQL syntax rather than data. Parameterized queries keep user data outside the parse boundary entirely — the SQL structure is fixed before user input arrives, so no amount of crafted input can modify the query structure.
+    SQL injection exploits the parse boundary: user input is treated as SQL syntax rather than data. Parameterized queries keep user data outside the parse boundary entirely; the SQL structure is fixed before user input arrives, so no crafted input can change it.
 
 ??? question "What is an AST and where do you see them?"
 
@@ -532,13 +637,13 @@ Parsers come up in security-focused interviews (injection attacks) and in any di
 
 ??? question "When would you write a parser vs use an existing library?"
 
-    Use an existing library for any standard format (JSON, YAML, TOML, SQL). Write a parser when you're defining a custom DSL or config format — and even then, parser generators (ANTLR, PLY, `pest` in Rust) are usually faster to build with than hand-rolling from scratch.
+    Use an existing library for any standard format (JSON, YAML, TOML, SQL). Write a parser when defining a custom DSL or config format, and even then a parser generator (ANTLR, Lark, `pest` in Rust) is usually faster to build with than hand-rolling from scratch.
 
 ## Practice Problems
 
 ??? question "Challenge 1: Add Unary Minus"
 
-    Modify the expression grammar and parser to handle unary minus:
+    Modify the expression grammar and [the parser above](#a-recursive-descent-parser) to handle unary minus:
 
     - `-5`
     - `2 + -3`
@@ -546,52 +651,51 @@ Parsers come up in security-focused interviews (injection attacks) and in any di
 
     Where does the new rule go in the precedence hierarchy?
 
-    ??? tip "Approach"
+    ??? tip "Solution"
 
-        **Where it goes: the `factor` level** — same depth as number literals and parenthesized expressions. This gives unary minus the highest precedence, so `-2 * 3` parses as `(-2) * 3` and `2 + -3` parses as `2 + (-3)`.
+        **Where it goes: the `factor` level**, the same depth as number literals and parenthesized expressions. This gives unary minus the highest precedence, so `-2 * 3` parses as `(-2) * 3` and `2 + -3` parses as `2 + (-3)`.
 
         **Updated grammar rule:**
 
-        ```
+        ```text
         factor → NUMBER
                | '(' expression ')'
                | '-' factor          ← new: unary minus
         ```
 
-        **Why `factor` calls itself recursively:** This handles `-(-4)`. The outer `-` consumes itself, then calls `parse_factor()` again — which sees another `-`, consumes it, and parses `4`. Without recursion here, double negation would fail to parse.
+        **Why `factor` calls itself recursively:** This handles `-(-4)`. The outer `-` is consumed, then `parse_factor()` is called again; it sees `(`, parses the inner expression `-4` (which takes the same path once more), and returns. Without recursion here, double negation would fail to parse.
 
         **Parser change:**
 
         ```python title="Unary Minus in parse_factor()" linenums="1"
         def parse_factor(self):
-            if self.current_token.type == 'MINUS':
-                self.advance()                        # consume the '-'
-                operand = self.parse_factor()         # recursive: handles -(-4)
-                return UnaryMinusNode(operand)
-            elif self.current_token.type == 'NUMBER':
-                # ... existing number handling
-            elif self.current_token.type == 'LPAREN':
-                # ... existing parenthesis handling
+            token = self.current_token()
+            if token and token[0] == "MINUS":
+                self.consume("MINUS")                 # consume the '-'
+                return ("neg", self.parse_factor())   # recursive: handles -(-4)
+            # ... existing NUMBER and LPAREN handling, unchanged
         ```
 
-        **Why not at the `expression` level?** Placing it there would make `-2 + 3` parse as `-(2 + 3) = -5` instead of `(-2) + 3 = 1`. Grammar depth controls precedence — deeper means higher priority.
+        The evaluator needs one more case: `if node[0] == "neg": return -evaluate(node[1])`. With it, `-5`, `2 + -3`, and `-(-4)` evaluate to -5, -1, and 4.
+
+        **Why not at the `expression` level?** Placing it there would make `-2 + 3` parse as `-(2 + 3) = -5` instead of `(-2) + 3 = 1`. Grammar depth controls precedence: deeper means higher priority.
 
 ??? question "Challenge 2: Parse Variable Assignments"
 
     Extend the grammar to handle:
 
-    ```
+    ```text
     x = 10
     y = x + 5
     ```
 
     You'll need to track variable names and store their values.
 
-    ??? tip "Approach"
+    ??? tip "Solution"
 
         **Updated grammar:**
 
-        ```
+        ```text
         program    → statement*
         statement  → IDENTIFIER '=' expression    ← assignment
                    | expression                   ← expression statement
@@ -601,42 +705,51 @@ Parsers come up in security-focused interviews (injection attacks) and in any di
 
         **Key additions:**
 
-        **1. Symbol table** — a `dict` mapping variable names to current values:
+        **1. Symbol table:** a `dict` mapping variable names to current values:
 
         ```python title="Symbol Table" linenums="1"
         symbol_table = {}
         ```
 
-        **2. Assignment parsing** — look ahead one token: if the current token is an identifier AND the next is `=`, it's an assignment:
+        **2. Assignment parsing:** look ahead one token. If the current token is an identifier AND the next is `=`, it's an assignment:
 
         ```python title="Parsing Assignment" linenums="1"
-        if token.type == 'IDENTIFIER' and self.peek().type == 'EQUALS':
-            name = token.value
-            self.advance()                     # consume identifier
-            self.advance()                     # consume '='
-            value = self.parse_expression()
-            symbol_table[name] = value
+        def peek(self):
+            nxt = self.pos + 1
+            return self.tokens[nxt] if nxt < len(self.tokens) else None
+
+        def parse_statement(self):
+            token = self.current_token()
+            if token and token[0] == "IDENTIFIER" and self.peek() and self.peek()[0] == "EQUALS":
+                name = self.consume("IDENTIFIER")[1]
+                self.consume("EQUALS")
+                symbol_table[name] = evaluate(self.parse_expression())
+                return name
+            return self.parse_expression()
         ```
 
-        **3. Variable lookup** — when an identifier appears in expression context, look it up:
+        **3. Variable lookup:** when an identifier appears in expression context, look it up:
 
         ```python title="Variable Lookup in parse_factor()" linenums="1"
-        elif token.type == 'IDENTIFIER':
-            if token.value not in symbol_table:
-                raise ParseError(f"Undefined variable: {token.value!r}")
-            return symbol_table[token.value]
+        if token and token[0] == "IDENTIFIER":
+            self.consume("IDENTIFIER")
+            if token[1] not in symbol_table:
+                raise NameError(f"Undefined variable: {token[1]!r}")
+            return ("number", symbol_table[token[1]])
         ```
 
-        **The order matters:** `y = x + 5` only works if `x` was assigned first. Your parser can enforce this at parse time (eager lookup, as above) or defer to evaluation time (build a full AST, evaluate later). Most real compilers do the latter — it enables forward references and function calls before definitions.
+        Parsing `x = 10` and then `y = x + 5` leaves `symbol_table` as `{'x': 10, 'y': 15}`.
+
+        **The order matters:** `y = x + 5` only works if `x` was assigned first. Your parser can enforce this at parse time (eager lookup, as above) or defer to evaluation time (build a full AST, evaluate later). Most real compilers do the latter, which enables forward references and calls to functions defined later.
 
 ??? question "Challenge 3: Error Messages"
 
     Improve the parser to give line and column numbers in error messages.
     What information do you need to track during lexing?
 
-    ??? tip "Approach"
+    ??? tip "Solution"
 
-        **Track position in the lexer** — capture line and column as you scan, and snapshot them at the start of each token:
+        **Track position in the lexer:** capture line and column as you scan, and snapshot them at the start of each token:
 
         ```python title="Line/Column Tracking in the Lexer" linenums="1"
         class Lexer:
@@ -678,7 +791,14 @@ Parsers come up in security-focused interviews (injection attacks) and in any di
                 )
         ```
 
-        **Critical insight:** Snapshot line/column at the *start* of each token during lexing — not at parse time. By the time the parser raises an error, the lexer has already moved past the relevant position. This is exactly how Python, Go, and Rust compilers track source positions in their token types, enabling error messages like `SyntaxError: unexpected token '+' at line 3, column 12`.
+        **Critical insight:** Snapshot line and column at the *start* of each token during lexing, not at parse time. By the time the parser raises an error, the lexer has long since moved past the relevant position. Python, Go, and Rust compilers all store source positions in their tokens this way, which is what lets CPython point at the exact character:
+
+        ```text title="CPython 3.15 Syntax Error"
+          File "calc.py", line 2
+            b = 2 +* 3
+                   ^
+        SyntaxError: invalid syntax
+        ```
 
 ## Key Takeaways
 
@@ -693,19 +813,20 @@ Parsers come up in security-focused interviews (injection attacks) and in any di
 
 ## What's Next
 
-The theory above is exactly what `jq` walks over when you filter a JSON API response. If you're following the [Debugging With Nothing But a Terminal](https://bradpenney.io/pathways/nothing-but-a-terminal) pathway, the next step is **[jq: Parsing JSON](https://tools.bradpenney.io/essentials/jq_parsing_json/)** on the Dev Tools site — the practical side of this same tree structure.
+- **[Compilers vs. Interpreters](compilers_vs_interpreters.md)** — the third stage: what happens to the AST once the parser has built it.
+- **[jq: Parsing JSON](https://tools.bradpenney.io/essentials/jq_parsing_json/)** — the practical side of the same tree structure: `jq` parses a JSON response, then walks its tree with filters.
 
 ## Further Reading
 
 **On This Site**
 
-- [Trees](../essentials/trees_basics.md) — Tree structures and hierarchical data
-- [Finite State Machines](finite_state_machines.md) — Foundation for lexers
+- [Trees](../essentials/trees_basics.md) — tree structures and hierarchical data
+- [Finite State Machines](finite_state_machines.md) — the foundation for lexers
 
 **External**
 
-- [**Crafting Interpreters**](https://craftinginterpreters.com/) by Robert Nystrom — Free online book, excellent deep dive
+- [**Crafting Interpreters**](https://craftinginterpreters.com/) by Robert Nystrom — free online book that builds two complete interpreters, recursive descent parser included
 
 ---
 
-Parsing bridges the gap between human-readable text and computer-manipulable structure. It's where formal grammar theory meets production code — where BNF rules become the error messages you read, the config formats you write, and the query languages you depend on. Every tool that reads structured text runs a parser. Knowing how parsers work turns those tools from black boxes into understandable systems you can reason about, debug, and extend.
+Parsing bridges the gap between human-readable text and computer-manipulable structure. It's where formal grammar theory meets production code: BNF rules become the error messages you read, the config formats you write, and the query languages you depend on. Every tool that reads structured text runs a parser. Knowing how parsers work turns those tools from black boxes into understandable systems you can reason about, debug, and extend.

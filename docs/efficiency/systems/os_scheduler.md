@@ -1,7 +1,7 @@
 ---
 date: "2026-07-26 10:00"
 title: "Linux CFS Scheduler Explained: How It Picks a Thread"
-description: "Thousands of runnable threads, a handful of CPU cores. Something has to decide who runs next, for how long, and why a background job you `nice`d actually slowed down. Here's Linux's answer: the Completely Fair Scheduler."
+description: "Thousands of threads, a handful of cores: how the Linux scheduler picks who runs next, what nice actually changes, and why CPU limits throttle."
 ---
 
 # How the OS Scheduler Actually Decides
@@ -34,63 +34,72 @@ description: "Thousands of runnable threads, a handful of CPU cores. Something h
     </div>
 <!-- PATHWAY_ROADMAP:END -->
 
-`nice -n 19 my_batch_job` gets typed before a backup or a compile, trusting it'll matter, without much idea what reading that number actually does. `top`'s state column shows `R` for a process, and it's a fair question why that's not the same thing as *running*: what actually separates *runnable* from *running*? And "noisy neighbor" incidents on shared boxes keep happening, where one process somehow starves everything else of CPU time it should have been entitled to.
+`nice -n 19 my_batch_job` is a routine prefix before a backup or a compile, usually with no clear picture of what the number does. `top`'s state column shows `R` for a process that may not be on a CPU at all, because `R` means *runnable*, not *running*. And "noisy neighbor" incidents on shared hosts keep happening, where one process starves everything else of CPU time it should have been entitled to.
 
-**[Processes and Threads](processes_and_threads.md)** established that the kernel context-switches between runnable threads to create the illusion of simultaneity. It deliberately left one question open: *which thread runs next?* That's the scheduler's entire job.
+**[Processes and Threads](processes_and_threads.md)** established that the kernel context-switches between runnable threads to create the illusion of simultaneity. It left one question open: *which thread runs next?* That's the scheduler's entire job. This page covers the problem it solves, Linux's fairness model and its `vruntime` bookkeeping, what `nice` really changes, and how the same machinery produces container CPU throttling.
 
 ## Where You Might Have Seen This
 
-- **`nice` and `renice`:** directly adjusting the input to the scheduler's decision, not a vague "priority suggestion" that the OS might honor.
-- **A process stuck in `D` state in `top`:** uninterruptible sleep, waiting on I/O, and specifically *not* competing for CPU time at all while it's there.
-- **CPU throttling in a container with a CPU limit set**, even though average usage looks fine: a scheduling mechanism, not a bug, and the direct payoff of this article once you reach [Kubernetes resource limits](https://k8s.bradpenney.io/essentials/resource_requests_limits/).
-- **A "CPU-bound" process that somehow still feels responsive under load:** modern schedulers actively favor processes that have recently been *waiting* (interactive-feeling work) over ones that have been running flat out, without you configuring anything.
+Scheduler decisions surface in everyday tools:
+
+- **`nice` and `renice`:** directly adjusting an input to the scheduler's decision.
+- **A process stuck in `D` state in `top`:** *uninterruptible sleep*, usually waiting on disk or network storage I/O, during which the process can't even be killed and isn't competing for CPU time at all.
+- **CPU throttling in a container with a CPU limit set**, even though average usage looks fine: a scheduling mechanism, not a bug, and the theory behind [Kubernetes resource limits](https://k8s.bradpenney.io/essentials/resource_requests_limits/).
+- **A shell that stays responsive while a compile saturates every core:** the scheduler favors threads that have recently been *waiting* (interactive work) over ones that have been running flat out, with no configuration.
 
 ## The Problem: More Runnable Threads Than Cores
 
-At almost any moment, a busy machine has more threads in the **runnable** state (ready to execute, waiting only for a CPU core) than it has cores to run them on. The scheduler's job is to pick, many thousands of times a second, which runnable thread gets the next slice of core time, and for how long.
+A busy machine routinely has more threads in the **runnable** state (ready to execute, waiting only for a CPU core) than it has cores. The scheduler's job is to pick, thousands of times a second, which runnable thread gets the next slice of core time, and for how long. It can also **preempt**: interrupt a running thread without its cooperation, on a timer tick or when a more deserving thread wakes up, so no thread has to give up the CPU voluntarily for others to run.
 
 Get this wrong and the symptoms are specific and painful: an interactive process (a shell, a request handler) waits behind a CPU-hungry batch job and feels laggy even though the machine "isn't that busy" on average; a low-priority background task somehow eats disproportionate CPU; a workload that should be evenly shared instead has one thread monopolizing a core while three others starve.
 
 ## Linux's Answer: The Completely Fair Scheduler
 
-Since kernel 2.6.23, Linux's default scheduler for ordinary processes is the **Completely Fair Scheduler (CFS)**. Its guiding idea is genuinely simple, even though the implementation isn't: **every runnable thread should get a share of CPU time proportional to its weight, over any given interval** — as if there were one CPU infinitely divided among every runnable thread at once, and CFS is just simulating that ideal on real, one-thread-at-a-time hardware.
+Since kernel 2.6.23, Linux's default scheduler for ordinary processes is the **Completely Fair Scheduler (CFS)**. Its guiding idea is simple, even though the implementation isn't: **every runnable thread should get a share of CPU time proportional to its weight, over any given interval**, as if one CPU could be divided infinitely among every runnable thread at once. CFS simulates that ideal on real, one-thread-at-a-time hardware.
 
-CFS tracks, for every runnable thread, a value called **virtual runtime (`vruntime`)**: roughly, "how much CPU time has this thread actually received, adjusted by its priority weight." The scheduler's decision, at every reschedule point, is almost embarrassingly simple once you see the data structure behind it: **run whichever runnable thread has the lowest `vruntime`.** A thread that's run a lot recently has a high `vruntime` and waits; a thread that's been starved has a low `vruntime` and jumps the queue. Runtime is kept in a red-black tree ordered by `vruntime`, so "find the thread with the least" is a cheap operation, not a scan.
+CFS tracks, for every runnable thread, a value called **virtual runtime (`vruntime`)**: roughly, "how much CPU time has this thread actually received, adjusted by its priority weight." The decision at every reschedule point is short: **run whichever runnable thread has the lowest `vruntime`.** A thread that's run a lot recently has a high `vruntime` and waits; a thread that's been starved has a low `vruntime` and goes first. Runnable threads are kept in a **red-black tree**, a self-balancing binary search tree (see [Trees](../../essentials/trees_basics.md)) ordered by `vruntime`: inserting and removing a thread costs $O(\log n)$, and the kernel caches the leftmost node, so finding the thread with the least `vruntime` is $O(1)$ rather than a scan.
 
 <figure markdown>
 ![Two snapshots of runnable threads on a vruntime axis. First, A at 120 ms, B at 135 and C at 160: the scheduler picks the leftmost, A. A runs for 20 ms, so its vruntime rises to 140 and it is reinserted after B, which now has the least and runs next. The threads are kept in a red-black tree, so finding the leftmost is cheap. The values are illustrative.](../../images/os_scheduler/cfs_pick.svg){ width="900" }
 <figcaption>Running raises a thread's vruntime, so the thread that has had the least CPU always goes next.</figcaption>
 </figure>
 
-*(Newer kernels, from 6.6 onward, replace CFS with **EEVDF** (Earliest Eligible Virtual Deadline First), a refinement of the same fairness idea with better guarantees about worst-case latency. The `vruntime`-and-fairness mental model above still applies; treat this as CFS's direct successor, not a different philosophy.)*
+Kernels from 6.6 onward replace CFS's pick rule with **EEVDF** (Earliest Eligible Virtual Deadline First), described in the [kernel's EEVDF documentation](https://docs.kernel.org/scheduler/sched-eevdf.html). It keeps the weights, `vruntime`, and red-black tree, but instead of "lowest `vruntime`" it picks, among threads that haven't received more than their fair share (the *eligible* ones), the one with the earliest *virtual deadline*, which gives latency-sensitive threads tighter guarantees. Current distributions run EEVDF; the proportional-fairness model above describes both.
 
 ## `nice`: Adjusting the Weight, Not a Suggestion
 
-`nice` values range from -20 (highest priority) to 19 (lowest), and they aren't a hint the scheduler might consider — they directly set a thread's **weight**, which controls how fast its `vruntime` accumulates. A "nicer" (higher-numbered) process's `vruntime` climbs faster per unit of real CPU time received, so it falls behind in the "lowest `vruntime` wins" race sooner and more often — meaning it gets real CPU time, just proportionally less of it, and reliably so, not as a suggestion the kernel is free to ignore.
+`nice` values range from -20 (highest priority) to 19 (lowest), and they aren't a hint: they directly set a thread's **weight**, which controls how fast its `vruntime` accumulates. Each step is about a 1.25× change in weight (nice 0 is 1024, nice 19 is 15), and a "nicer" process's `vruntime` climbs faster per unit of real CPU time, so it loses the "least `vruntime`" race more often. It still gets real CPU time, just proportionally less of it, and reliably so.
+
+The effect only shows when the two processes compete for the *same* core; on a multi-core machine they'd otherwise each get a core of their own. `taskset` pins both to one:
 
 ```bash title="Watch Priority Actually Change Scheduling Behavior"
-nice -n 19 stress --cpu 1 &   # (1)!
-stress --cpu 1 &              # (2)!
-top -o %CPU                   # (3)!
+taskset -c 0 nice -n 19 python3 -c "while True: pass" &   # (1)!
+taskset -c 0 python3 -c "while True: pass" &              # (2)!
+sleep 5; ps -o pid,ni,pcpu,stat,comm -p $(jobs -p | paste -sd,)   # (3)!
+kill $(jobs -p)
 ```
 
-1. Deprioritized CPU-bound load.
-2. Normal-priority CPU-bound load, competing for the same core.
-3. Watch the `%CPU` column. The normal-priority process consistently receives a larger share, not an exclusive one.
+1. A deprioritized CPU-bound loop, pinned to core 0.
+2. A normal-priority loop pinned to the same core.
+3. Compare the `%CPU` column. In a test run the normal process got 98% and the `nice 19` process 1.2%, close to the 15 / (1024 + 15) ≈ 1.4% the weights predict.
 
-Even at `nice 19`, the deprioritized process still gets *some* CPU time — CFS's fairness guarantee doesn't allow outright starvation for ordinary priority classes, just a smaller proportional share.
+Even at `nice 19`, the deprioritized process still gets *some* CPU time: the fairness model doesn't allow outright starvation within the normal scheduling class, just a smaller proportional share. (On desktop systems with *autogroup* enabled, `nice` acts between processes of the same terminal session; across sessions, each session's group shares fairly first.)
 
 ## Why This Matters for Production Code
 
+The scheduler explains four recurring production behaviors:
+
 - **Container CPU limits are implemented as a scheduling constraint, not a hard cap on a single moment.** A **[cgroup](https://linux.bradpenney.io/efficiency/namespaces_cgroups/)** CPU quota (covered in depth in [Kubernetes Resource Requests and Limits](https://k8s.bradpenney.io/essentials/resource_requests_limits/)) tells the kernel "this group of threads may only be *scheduled* for X milliseconds out of every Y-millisecond period". The scheduler enforces it by simply refusing to run those threads once the quota's spent for the period, which is the actual mechanism behind CPU throttling with room to spare on the usage graph.
-- **"Noisy neighbor" incidents on shared hosts are a fairness-weight problem you can act on.** `nice`/`renice` on a batch job, or `chrt` for real-time priority classes on latency-critical work, are directly manipulating the same `vruntime` mechanism this article describes, not vague tuning knobs.
-- **A process in `D` state doesn't compete for CPU scheduling at all.** It's blocked on I/O, off the scheduler's runnable list entirely, which is why a machine can look "not CPU-busy" while still feeling unresponsive: the bottleneck is I/O wait, not the CPU-fairness question this article covers.
-- **Real-time or latency-sensitive workloads sometimes need a different scheduling class entirely** (`SCHED_FIFO`, `SCHED_RR` via `chrt`), because CFS's fairness goal is explicitly *not* the same goal as "guarantee this thread runs within N microseconds of becoming runnable" — knowing which goal your workload actually needs prevents reaching for the wrong tool.
+- **"Noisy neighbor" incidents on shared hosts are often a fairness-weight problem with a direct fix.** `nice` or `renice` on a batch job changes its weight in exactly the `vruntime` mechanism above; cgroup CPU weights (`cpu.weight`) do the same for a whole group of processes, such as a container.
+- **A process in `D` state doesn't compete for CPU at all.** It's blocked, off the runnable list entirely, yet Linux counts it in the *load average*, which is why a host can show a load of 40 with idle CPUs: the bottleneck is I/O (often a hung network file system), not CPU fairness.
+- **Real-time or latency-sensitive workloads sometimes need a different scheduling class entirely** (`SCHED_FIFO` or `SCHED_RR`, set with `chrt`). Real-time classes don't use `vruntime` at all: a runnable real-time thread always beats every normal thread, which is what latency guarantees need and also why a runaway real-time thread can lock up a core (the kernel reserves a slice of each second for normal tasks by default to limit the damage).
 
 ## Technical Interview Context
 
-- **"How does the Linux scheduler decide fairness, mechanically?":** the strong answer names `vruntime` and the red-black tree, not just "it tries to be fair" — CFS approximates an ideal of continuous, proportional CPU sharing by always picking the runnable thread that has received the least CPU time so far, adjusted by priority weight.
-- **"Why does a CPU limit cause throttling even when average usage looks low?":** because the limit is enforced over fixed periods (commonly 100ms), and a bursty workload can exhaust its entire period's quota in the first few milliseconds, then sit throttled — idle — for the rest of the period, which averages out to a deceptively low number.
+Two questions on this topic come up often:
+
+- **"How does the Linux scheduler decide fairness, mechanically?":** the strong answer names `vruntime` and the red-black tree, not just "it tries to be fair": CFS approximates an ideal of continuous, proportional CPU sharing by always picking the runnable thread that has received the least weight-adjusted CPU time, and EEVDF (the default since 6.6) refines the pick with virtual deadlines.
+- **"Why does a CPU limit cause throttling even when average usage looks low?":** because the limit is enforced over fixed periods (100 ms by default), and a bursty, multi-threaded workload can exhaust its entire period's quota in the first few milliseconds, then sit throttled (idle) for the rest of the period, which averages out to a deceptively low number.
 
 ## Practice Problems
 
@@ -99,32 +108,34 @@ Even at `nice 19`, the deprioritized process still gets *some* CPU time — CFS'
     Two threads at equal priority are both runnable. Thread A has been running heavily for the last second; Thread B just woke up from a long I/O wait. Which one does CFS pick next, and why?
 
     ??? tip "Solution"
-        Thread B. It's been asleep — off the runnable list, accumulating no `vruntime` — while Thread A's `vruntime` climbed the whole time it ran. CFS's "lowest `vruntime` wins" rule means the thread that's received the least CPU time recently jumps ahead, which is exactly the mechanism that makes interactive, I/O-bound processes (a shell, a request handler that mostly waits on the network) feel snappy even on a busy machine: they're rarely running, so their `vruntime` rarely climbs, so they win the next slot as soon as they're ready.
+
+        Thread B. It's been asleep (off the runnable list, accumulating no `vruntime`) while Thread A's `vruntime` climbed the whole time it ran, so B wakes up behind in CPU time and wins the next slot. The kernel caps that advantage: in CFS, a waking thread's `vruntime` is raised to just below the current minimum, so a thread that slept for an hour gets priority on waking but can't then monopolize the CPU for an hour. This is the mechanism that makes interactive, I/O-bound processes (a shell, a request handler that mostly waits on the network) feel snappy on a busy machine: they're rarely running, so they're rarely ahead.
 
 ??? question "Practice Problem 2: `nice` vs. a Hard Limit"
 
     A teammate says `nice -n 19` on a batch job "limits it to almost no CPU." Is that accurate?
 
     ??? tip "Solution"
-        Not quite — `nice` adjusts *relative* weight, not an absolute ceiling. At `nice 19` against normal-priority competitors, the job gets a much smaller proportional share of CPU time, but CFS still guarantees it *some* share; it isn't starved to zero. An actual hard ceiling ("this may never exceed X% of a core, full stop") is a different mechanism: a cgroup CPU quota, the same one behind [Kubernetes CPU limits](https://k8s.bradpenney.io/essentials/resource_requests_limits/).
+
+        Not quite: `nice` adjusts *relative* weight, not an absolute ceiling. At `nice 19` against one normal-priority competitor on the same core, the job gets about 1.4% of that core, but it still gets *some* share. And with no competition at all, it gets the whole core: `nice` costs nothing on an idle machine. An actual hard ceiling ("this may never exceed X% of a core, full stop") is a different mechanism: a cgroup CPU quota, the same one behind [Kubernetes CPU limits](https://k8s.bradpenney.io/essentials/resource_requests_limits/).
 
 ## Key Takeaways
 
 | Concept | What It Means |
 |---|---|
-| **CFS (Completely Fair Scheduler)** | Linux's default scheduler: approximates giving every runnable thread a proportional, continuous share of CPU |
+| **CFS and EEVDF** | Linux's fair schedulers (EEVDF since 6.6): every runnable thread gets a weight-proportional share of CPU |
 | **`vruntime`** | Per-thread accumulated, weight-adjusted CPU time; the scheduler always favors the lowest value |
 | **`nice`** | Directly sets scheduling weight: changes proportional share, does not set a hard ceiling |
 | **Runnable vs. blocked (`R` vs. `D`)** | Only runnable threads compete for scheduling at all; blocked threads are off the list entirely |
-| **cgroup CPU quota** | A hard ceiling enforced by refusing to schedule a group's threads once a period's budget is spent — the mechanism behind container CPU throttling |
+| **Preemption** | The kernel interrupting a running thread so a more deserving one can run |
+| **cgroup CPU quota** | A hard ceiling enforced by refusing to schedule a group's threads once a period's budget is spent: the mechanism behind container CPU throttling |
 
-This exact problem (many contenders, one resource, a rule for who goes next) doesn't disappear once your process is wrapped in a container. It just moves up one level of altitude: from threads competing for a core, to Pods competing for a Node, decided by a completely different piece of software solving the same shape of problem.
+This problem (many contenders, one resource, a rule for who goes next) doesn't disappear when a process is wrapped in a container. It moves up a level: from threads competing for a core, to Pods competing for a Node, decided by a different piece of software solving the same shape of problem.
 
 ## What's Next
 
-Linux runs the overwhelming majority of production servers, cloud instances, and containers, which is why this scheduling theory is worth seeing applied to one specific, real operating system rather than staying abstract. (Windows and macOS have their own process and scheduling models, worth knowing on their own terms — just not the default here.) **[Linux Processes](https://linux.bradpenney.io/essentials/processes/)** picks up this theory on a real machine.
-
-If you're following the [How Modern Software Really Runs on a CPU](https://bradpenney.io/pathways/cpu-to-cluster) pathway on [bradpenney.io](https://bradpenney.io), this is exactly where it continues.
+- **[Linux Processes](https://linux.bradpenney.io/essentials/processes/)** — this theory on a real machine: `ps`, `top`, process states, and signals.
+- **[x86, ARM, and RISC-V](x86_arm_risc.md)** — the processor families these schedulers run on, and why the instruction set matters.
 
 ---
 

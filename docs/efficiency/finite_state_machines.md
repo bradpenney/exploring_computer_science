@@ -1,7 +1,7 @@
 ---
 date: "2025-11-21 22:09"
 title: "Finite State Machines Explained: Protocols to Parsers"
-description: Understanding Finite State Machines (FSMs), the elegant model behind traffic lights, game AI, and compilers.
+description: "Finite state machines (FSMs): the formal model behind TCP connection states, regex engines, lexers, and order lifecycles, and the limit of what they can recognize."
 ---
 # Finite State Machines (FSMs)
 
@@ -29,7 +29,7 @@ Authentication flows move users through states: unauthenticated → logging in �
 
 **This is that model.**
 
-A Finite State Machine is a formal model of computation that describes any system which moves through a fixed set of states based on inputs. Understanding FSMs formally gives you a precise vocabulary for designing state-dependent systems — and explains why regex engines, lexers, and network protocols work the way they do.
+A finite state machine (FSM) is a formal model of computation that describes any system which moves through a fixed set of states based on inputs. The formal version gives a precise vocabulary for designing state-dependent systems, and explains why regex engines, lexers, and network protocols work the way they do. This page builds the model from a light switch to its formal definition, then marks the boundary of what it can recognize, and ends with code.
 
 Understanding FSMs requires [computational thinking](computational_thinking.md): **decomposing** systems into states, **recognizing patterns** in transitions, **abstracting** away implementation details, and **designing algorithms** to process inputs.
 
@@ -47,12 +47,12 @@ Understanding FSMs requires [computational thinking](computational_thinking.md):
 
 FSMs appear throughout production software:
 
-- **TCP/IP protocol** — every TCP connection moves through states (`LISTEN` → `SYN_RECEIVED` → `ESTABLISHED` → `FIN_WAIT` → `CLOSED`). The Linux kernel's TCP implementation is essentially one large FSM
-- **Regex engines** — every regular expression compiles to an FSM internally. DFA-based engines (Go's `regexp`, Rust's `regex`, `re2`) make a guaranteed linear pass through the state machine. Backtracking engines (Python `re`, JavaScript, Java, PHP, Ruby — the majority in production) can be exponential on adversarial input. Understanding FSMs is what explains the difference
-- **Lexers** — the first stage of every compiler or parser breaks source text into tokens using FSMs. Each token type (identifier, number, string literal) is recognized by a state machine
-- **Authentication flows** — unauthenticated → authenticating → authenticated → expired → locked is a classic FSM. Implementing it explicitly prevents bugs like "how did a locked user end up in the authenticated state?"
-- **Game AI** — enemies with patrol → alert → attack → retreat states; game characters with idle → running → jumping → falling states
-- **Network protocols** — HTTP, SMTP, FTP, WebSockets all define state machines for connection lifecycle
+- **TCP:** every connection moves through the states defined in the TCP specification. A server goes `LISTEN` → `SYN_RECEIVED` → `ESTABLISHED`; the side that closes first goes `ESTABLISHED` → `FIN_WAIT_1` → `FIN_WAIT_2` → `TIME_WAIT` → `CLOSED`, while the other side passes through `CLOSE_WAIT`. `ss -tan` shows each socket's current state
+- **Regex engines:** a true regular expression is equivalent to an FSM. Automaton-based engines (Go's `regexp`, Rust's `regex`, RE2) simulate that machine and run in time linear in the input. Backtracking engines (Python `re`, JavaScript, Java, PHP, Ruby) explore alternatives one at a time, which supports extras like backreferences but can take exponential time on adversarial input. FSMs explain the difference
+- **Lexers:** the first stage of most compilers and parsers breaks source text into tokens, and each token type (identifier, number, string literal) is recognized by a state machine
+- **Authentication flows:** unauthenticated → authenticating → authenticated → expired → locked is a classic FSM. Implementing it explicitly prevents bugs like "how did a locked user end up in the authenticated state?"
+- **Game AI:** enemies with patrol → alert → attack → retreat states; characters with idle → running → jumping → falling states
+- **Other protocols:** SMTP sessions, FTP, TLS handshakes, and WebSocket connections all define state machines for their lifecycle
 
 ## What is a Finite State Machine?
 
@@ -61,16 +61,16 @@ A Finite State Machine is an abstract model of computation that:
 - Has a finite number of **states** (hence the name)
 - Starts in an **initial state**
 - **Transitions** between states based on inputs
-- May have one or more **accepting states** (success!)
+- May have one or more **accepting states** (the input is valid if the machine ends in one)
 
-That's it. No infinite memory, no complex calculations—just states and transitions.
+There's no other memory and no arithmetic: only states and transitions.
 
 <figure markdown>
 ![A light switch as a state machine: two states, Off and On. Pressing in Off moves to On; pressing in On moves back to Off. The machine starts in Off and remembers exactly one thing: which state it is in.](../images/finite_state_machines/light_switch.svg){ width="900" }
 <figcaption>Two states and one input. Everything the machine knows is which state it is in.</figcaption>
 </figure>
 
-This is an FSM for a light switch. Two states (On, Off), one input (press), deterministic behavior. Simple, but powerful.
+This is an FSM for a light switch: two states (On, Off), one input (press), deterministic behavior.
 
 ## Formal Definition
 
@@ -84,7 +84,7 @@ For the mathematically inclined, an FSM is a 5-tuple \((Q, \Sigma, \delta, q_0, 
 | \(q_0\) | Initial state |
 | \(F\) | Set of accepting/final states |
 
-Don't worry if that looks intimidating—we'll work with diagrams.
+The rest of this page works mostly with diagrams, which carry the same information.
 
 ## Example: Turnstile
 
@@ -105,13 +105,13 @@ A classic FSM example is a subway turnstile:
 - Insert coin → Unlocked
 - Push while Unlocked → Locked (you go through)
 - Push while Locked → stays Locked (nothing happens)
-- Insert coin while Unlocked → stays Unlocked (stays unlocked; no state change)
+- Insert coin while Unlocked → stays Unlocked (no state change)
 
 This is a complete specification of turnstile behavior. No ambiguity.
 
 ## Example: Validating Binary Numbers Divisible by 3
 
-Here's where FSMs get interesting. Can we build a machine that accepts binary numbers divisible by 3?
+A less obvious example: can a machine with a fixed number of states accept exactly the binary numbers divisible by 3, however long they are?
 
 <figure markdown>
 ![A three-state machine that accepts binary numbers divisible by 3. Each state is the remainder of the bits read so far: S0 is remainder 0 and the accepting state, S1 remainder 1, S2 remainder 2. Reading bit b takes remainder r to (2r + b) mod 3: S0 stays on 0 and goes to S1 on 1; S1 goes to S2 on 0 and back to S0 on 1; S2 goes to S1 on 0 and stays on 1. Reading 110, which is 6, visits S0, S1, S0, S0 and is accepted; reading 111, which is 7, ends in S1 and is rejected.](../images/finite_state_machines/divisible_by_3.svg){ width="900" }
@@ -144,7 +144,7 @@ Here's where FSMs get interesting. Can we build a machine that accepts binary nu
 2. Read '1': move to S1 (1 mod 3 = 1)
 3. Read '1': move to S0 (3 mod 3 = 0)
 4. Read '0': stay at S0 (6 mod 3 = 0)
-5. End at S0 — accept! 6 is divisible by 3. ✓
+5. End at S0: accept, because 6 is divisible by 3. ✓
 
 ??? tip "Try It Yourself"
 
@@ -153,6 +153,8 @@ Here's where FSMs get interesting. Can we build a machine that accepts binary nu
     What about "1001" (binary for 9)?
 
 ## Deterministic vs Non-Deterministic
+
+FSMs come in two flavors, which turn out to be equally powerful.
 
 ### Deterministic FSM (DFA)
 
@@ -163,7 +165,7 @@ Every state has exactly one transition for each input. Given a state and input, 
 A state might have:
 
 - Multiple transitions for the same input
-- Transitions on "ε" (epsilon) — moving without consuming input
+- Transitions on "ε" (epsilon), moving without consuming input
 - No transition for some inputs
 
 <figure markdown>
@@ -171,11 +173,13 @@ A state might have:
 <figcaption>An NFA can be in several states at once. Tracking the set turns it back into a DFA.</figcaption>
 </figure>
 
-From S0, reading 'a' could go to S0 *or* S1. Non-deterministic!
+From S0, reading 'a' could go to S0 *or* S1, which is what makes it non-deterministic.
 
-**The magic:** NFAs and DFAs are equally powerful. Any NFA can be converted to an equivalent DFA (though the DFA might have more states). NFAs are often easier to design; DFAs are easier to implement. Best of both worlds.
+NFAs and DFAs are equally powerful: the *subset construction* shown in the figure converts any NFA into an equivalent DFA, though an NFA with $n$ states can need up to $2^n$ DFA states. NFAs are often easier to design and DFAs are faster to run, and the conversion lets a regex engine have both.
 
 ## FSMs and Regular Languages
+
+The exact set of problems FSMs can solve has a name, the regular languages, and it lines up with regular expressions.
 
 ### What's a "Language" in Computer Science?
 
@@ -188,11 +192,11 @@ A language is simply a set of valid strings. Examples:
 
 ### What Does "Recognize" Mean?
 
-An FSM "recognizes" a language if it can correctly accept valid strings (ending in an accepting state) and reject invalid ones (ending in a non-accepting state). The FSM is essentially a validator—give it a string, and it tells you whether it belongs to the language.
+An FSM "recognizes" a language if it accepts exactly the strings in it (ending in an accepting state) and rejects every other string (ending in a non-accepting state). The FSM is a validator: give it a string, and it says whether the string belongs to the language.
 
 ### The Fundamental Equivalence
 
-FSMs recognize exactly the **regular languages**—the same languages described by regular expressions. This isn't a coincidence. These three formalisms describe **exactly the same class of languages:**
+FSMs recognize exactly the **regular languages**, the same languages described by regular expressions (Kleene's theorem, 1956). These three formalisms describe **exactly the same class of languages:**
 
 | Formalism | Description |
 |:----------|:------------|
@@ -200,27 +204,29 @@ FSMs recognize exactly the **regular languages**—the same languages described 
 | Regular Expression | Pattern syntax (`a*b+`) |
 | Regular Grammar | Production rules |
 
-**Practical meaning:** If you can write a regex for something, you can build an FSM for it, and vice versa. They're two different notations for the **exact same thing**.
+**Practical meaning:** If you can write a regex for something, you can build an FSM for it, and vice versa: they're two notations for the **same thing**. (This holds for regex in the formal sense; backreferences in Perl-style engines go beyond regular languages.)
 
 ### Examples: Regular vs. Not Regular
 
+The boundary is easiest to see in examples:
+
 ✅ **Regular languages** (FSM ✓, Regex ✓):
 
-- "Strings with even number of a's" — Regex: `(b*ab*ab*)*`
-- "Strings ending with '.com'" — Regex: `.*\.com`
-- "Binary numbers divisible by 3" — (we built this FSM earlier!)
+- "Strings with an even number of a's": regex `b*(ab*ab*)*`
+- "Strings ending with '.com'": regex `.*\.com`
+- "Binary numbers divisible by 3": the FSM built earlier
 
 ❌ **Not regular languages** (FSM ✗, Regex ✗):
 
-- "Same number of a's and b's" — needs counting/memory
-- "Balanced parentheses" — needs a stack to track nesting
-- \(a^nb^n\) (equal a's and b's) — needs unbounded counting
+- "Same number of a's and b's": needs unbounded counting
+- "Balanced parentheses": needs a stack to track nesting
+- \(a^nb^n\) (a run of a's followed by the same number of b's): needs unbounded counting
 
 ### What FSMs *Cannot* Do
 
 FSMs have no memory beyond their current state. This means they can't:
 
-- Count unbounded quantities ("same number of a's and b's")
+- Count without a bound ("same number of a's and b's")
 - Match nested structures (balanced parentheses)
 - Remember arbitrary history
 
@@ -249,17 +255,19 @@ FSMs can't do step 2. To remember any possible count, you'd need states like:
 Here's what this impossible FSM would look like:
 
 <figure markdown>
-![A chain of states S0, S1, S2, S3, S4, each reached by reading one more a, labelled seen 0 a's through seen 4 a's, trailing off into dots. To match a to the n then b to the n, a machine would need one state per count, forever. A finite machine has a fixed number of states, so past that number it cannot tell counts apart.](../images/finite_state_machines/cannot_count.svg){ width="900" }
+![A chain of states S0, S1, S2, S3, S4, each reached by reading one more a, labeled seen 0 a's through seen 4 a's, trailing off into dots. To match a to the n then b to the n, a machine would need one state per count, forever. A finite machine has a fixed number of states, so past that number it cannot tell counts apart.](../images/finite_state_machines/cannot_count.svg){ width="900" }
 <figcaption>Counting without a bound needs unbounded memory, which a finite machine does not have.</figcaption>
 </figure>
 
 But there are **infinitely many possible counts**, and FSMs must have a **FINITE** number of states. That's the fundamental limitation.
 
-**Contrast with "divisible by 3":** That FSM only needs 3 states (remainder 0, 1, or 2) because we track the remainder, not the actual count. The remainder is bounded—it's always 0, 1, or 2. Counting to arbitrary numbers is unbounded.
+**Contrast with "divisible by 3":** That FSM only needs 3 states (remainder 0, 1, or 2) because we track the remainder, not the actual count. The remainder is bounded (always 0, 1, or 2), while a count can grow without limit.
 
-For languages requiring this kind of counting or nesting (like balanced parentheses), we need more powerful models that add memory to the state machine concept—like a call stack that tracks where we are in nested structures.
+Languages that need this kind of counting or nesting (like balanced parentheses) need a more powerful model: an FSM with memory added, covered in [Beyond FSMs](#beyond-fsms-adding-memory) below.
 
 ## Real-World FSMs
+
+Four FSMs from outside the classroom:
 
 === ":material-traffic-light: Traffic Light Controller"
 
@@ -273,11 +281,11 @@ For languages requiring this kind of counting or nesting (like balanced parenthe
 
     Enemy behavior in many games:
 
-    ![Enemy behaviour in a game as three states. Patrol moves to Chase on see_player. Chase moves to Attack on in_range, or back to Patrol on lose_player. Attack moves back to Chase on player_fled, or to Patrol on player_dead.](../images/finite_state_machines/game_ai.svg){ width="900" }
+    ![Enemy behavior in a game as three states. Patrol moves to Chase on see_player. Chase moves to Attack on in_range, or back to Patrol on lose_player. Attack moves back to Chase on player_fled, or to Patrol on player_dead.](../images/finite_state_machines/game_ai.svg){ width="900" }
 
-    *Each state is a behaviour; each event is a reason to switch.*
+    *Each state is a behavior; each event is a reason to switch.*
 
-    This creates believable behavior from simple rules. Not bad for a bunch of circles and arrows.
+    This creates believable behavior from simple rules, and every behavior can be traced to a state and an event.
 
 === ":material-network: TCP Connection"
 
@@ -287,11 +295,11 @@ For languages requiring this kind of counting or nesting (like balanced parenthe
 
     *TCP is specified as a state machine, and the kernel implements it as one.*
 
-    (Simplified—the real TCP state diagram has more states and transitions.)
+    (Simplified: the full diagram in [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.3.2) has eleven states.)
 
 === ":material-code-tags: Lexical Analysis"
 
-    When a compiler reads your code, the first step is **tokenizing**—breaking the code into meaningful chunks called **tokens**.
+    When a compiler reads source code, the first step is **tokenizing**: breaking the code into meaningful chunks called **tokens**.
 
     **Example:** The code `x = 42 + y` gets broken into tokens:
 
@@ -301,7 +309,7 @@ For languages requiring this kind of counting or nesting (like balanced parenthe
     - `+` (operator)
     - `y` (identifier/variable name)
 
-    Compilers use FSMs to recognize different token types. Here are two FSMs—one for **numbers**, one for **identifiers** (variable/function names):
+    Compilers use FSMs to recognize different token types. Here are two, one for **numbers** and one for **identifiers** (variable and function names):
 
     ??? tip "State Names"
 
@@ -337,25 +345,25 @@ For languages requiring this kind of counting or nesting (like balanced parenthe
     4. See '2' (digit) → stay InIdentifier
     5. See space → done, emit identifier token `x42`
 
-    This is how compilers turn source code text into structured tokens for parsing!
+    This is how compilers turn source text into structured tokens for the parser.
 
 ## Why This Matters for Production Code
 
-FSMs aren't just a theoretical curiosity — they're a practical design tool.
+FSMs are a practical design tool as well as a theoretical model.
 
 **Explicit state machines prevent impossible states.** If you model an order's lifecycle as an FSM (pending → paid → shipped → delivered → refunded), you can enforce that a cancelled order can never become pending again. Without an explicit model, these invalid transitions sneak in as bugs.
 
-**FSMs are directly testable.** A state machine has a finite, enumerable set of (state, input) pairs. You can write a test for every valid transition and every invalid one. Compare this to implicit state scattered across boolean flags (`isLoggedIn`, `isLoading`, `hasError`) — testing all combinations becomes exponential.
+**FSMs are directly testable.** A state machine has a finite, enumerable set of (state, input) pairs. You can write a test for every valid transition and every invalid one. Compare this to implicit state scattered across boolean flags (`isLoggedIn`, `isLoading`, `hasError`): $n$ flags make $2^n$ combinations, most of them meaningless, and nothing stops the code from reaching one.
 
-**ReDoS attacks exploit FSM backtracking.** Certain regex patterns compile to non-deterministic FSMs that backtrack exponentially on crafted inputs. Cloudflare had a major outage in 2019 caused by exactly this. Understanding that regex engines are FSMs explains why `(a+)+` matching against `"aaaaaaaaab"` can hang a server.
+**ReDoS attacks exploit backtracking.** A regex is an NFA; a backtracking engine runs it by trying one path at a time, and some patterns give crafted input exponentially many paths to try. A backtracking regex caused [Cloudflare's global outage in July 2019](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/). The NFA view explains why `^(a+)+$` against `"aaaa…ab"` can hang a server: every way of splitting the a's among the groups is a separate path, and all of them fail. An engine that tracks the *set* of states instead (as in the NFA figure) never backtracks.
 
-**Lexers are FSMs.** The first stage of every compiler — tokenization — uses FSMs to scan source code. Understanding this explains lexer performance characteristics and why some patterns are tokenized in one pass.
+**Lexers are FSMs.** The first stage of most compilers, tokenization, uses FSMs to scan source code, which is why lexing takes a single pass in time linear in the length of the file.
 
 ## Beyond FSMs: Adding Memory
 
-While FSMs are powerful for many tasks, they hit a fundamental limitation: they can't count or handle nested structures. More powerful computational models extend FSMs by adding memory:
+FSMs hit a fundamental limitation: they can't count without bound or handle nested structures. More powerful models extend FSMs by adding memory. A **pushdown automaton** (PDA) adds a stack and recognizes the context-free languages, which include balanced parentheses and most programming-language syntax; a **Turing machine** adds an unbounded tape and can compute anything computable.
 
-| Feature | FSM | Extended Models |
+| Feature | FSM | Extended Models (PDA, Turing machine) |
 |:--------|:----|:----------------|
 | Memory | Current state only | State + stack/tape |
 | Power | Regular languages | Context-free & beyond |
@@ -363,11 +371,11 @@ While FSMs are powerful for many tasks, they hit a fundamental limitation: they 
 | Nesting | Can't handle | Handles naturally |
 | Simplicity | Simpler | More powerful |
 
-These extended models essentially add a stack or other memory structure to track nesting depth, enabling recognition of nested structures like parentheses, HTML tags, and programming language syntax.
+A parser is, in effect, a pushdown automaton: the stack is what lets it match each closing bracket to its opening one ([How Parsers Work](how_parsers_work.md)).
 
 ## Implementing an FSM
 
-FSMs translate directly into code. Here's a turnstile implementation:
+FSMs translate directly into code. Here's the turnstile again:
 
 === ":material-language-python: Python - Class-Based"
 
@@ -609,7 +617,7 @@ FSMs translate directly into code. Here's a turnstile implementation:
     2. Pass string by const reference to avoid copying (performance optimization)
     3. C++ allows `==` for string comparison (std::string overloads the operator)
 
-For complex FSMs with many states, a transition table (dictionary/map keyed on `(state, input)`) scales better than nested conditionals — the logic stays data rather than code.
+For FSMs with many states, a transition table (a dictionary or map keyed on `(state, input)`) scales better than nested conditionals, because the logic stays data rather than code.
 
 ## Technical Interview Context
 
@@ -625,11 +633,11 @@ FSMs appear in system design interviews as state modeling problems, and in lower
 
 ??? question "How does a regex engine work?"
 
-    A regex pattern compiles to a finite automaton (NFA or DFA). The engine reads input characters and follows state transitions; acceptance means the string matched. This is why regex is fast for simple patterns and why certain patterns cause exponential blowup on adversarial input.
+    A regex pattern compiles to a finite automaton, usually an NFA. Automaton engines (RE2, Go, Rust) track every state the NFA could be in at once, or build DFA states on the fly, so they run in linear time. Backtracking engines (Python, Java, JavaScript, PCRE) try one path at a time and back up on failure, which allows backreferences and lookaround but can blow up exponentially on adversarial input.
 
 ??? question "Why can't a regex match balanced parentheses?"
 
-    FSMs have no memory beyond their current state — they cannot count. Matching arbitrary nesting requires a stack (pushdown automaton), which is a more powerful computational model than an FSM.
+    FSMs have no memory beyond their current state, so they cannot count without bound. Matching arbitrary nesting requires a stack (a pushdown automaton), which is a more powerful model than an FSM. (Some engines, such as PCRE, add recursive patterns that can match nesting; at that point the pattern is no longer a regular expression in the formal sense.)
 
 ## Practice Problems
 
@@ -643,8 +651,8 @@ FSMs appear in system design interviews as state modeling problems, and in lower
 
         **Two states are sufficient:**
 
-        - **S0** (initial, accepting) — even number of `a`s seen so far (including zero)
-        - **S1** — odd number of `a`s seen so far
+        - **S0** (initial, accepting): even number of `a`s seen so far (including zero)
+        - **S1**: odd number of `a`s seen so far
 
         **Transitions:**
 
@@ -657,7 +665,7 @@ FSMs appear in system design interviews as state modeling problems, and in lower
 
         **Trace for `"abba"`:** S0 →(a)→ S1 →(b)→ S1 →(b)→ S1 →(a)→ S0. Accepted ✓
 
-        **Trace for `"aba"`:** S0 →(a)→ S1 →(b)→ S1 →(a)→ S0. Wait — S0 is accepting, so this is accepted. But "aba" has 2 a's, which is even. Correct ✓
+        **Trace for `"aba"`:** S0 →(a)→ S1 →(b)→ S1 →(a)→ S0. Accepted, and correctly so: "aba" has 2 a's. ✓
 
         **Key insight:** You never need to count the actual *number* of a's — only the *parity* (even or odd). Two states perfectly capture parity. This is a general pattern: if you only care about a value modulo N, you need exactly N states.
 
@@ -685,11 +693,11 @@ FSMs appear in system design interviews as state modeling problems, and in lower
         | S25 | DISPENSE | DISPENSE | DISPENSE |
         | DISPENSE | S0 | S0 | S0 |
 
-        DISPENSE is the accepting state. It automatically transitions back to S0 after dispensing — no change is returned in this model (a common simplification).
+        DISPENSE is the accepting state. It transitions back to S0 after dispensing; no change is returned in this model (a common simplification).
 
         **Why this works:** The possible accumulated amounts are finite and bounded (0¢ to 25¢ before dispensing). The FSM has exactly enough states to track each amount. This is the FSM sweet spot: finite, bounded state space, where each state has a clear meaning.
 
-        **Why it wouldn't work for a different design:** If the machine returned exact change, you'd need to track arbitrary amounts — potentially unbounded. That would require infinite states, which violates the FSM definition.
+        **Where the FSM model would break:** returning change is still fine, because the overpayment is bounded (at most 25¢ over), so a few more states cover it. What breaks it is an unbounded quantity, such as a machine that keeps a running credit balance across any number of purchases: that would require infinitely many states, which violates the FSM definition.
 
 ??? question "Practice Problem 3: Prove It's Not Regular"
 
@@ -702,13 +710,13 @@ FSMs appear in system design interviews as state modeling problems, and in lower
 
         **Where you get stuck:**
 
-        To build the FSM, you'd need one state for "seen 0 a's," another for "seen 1 a," another for "seen 2 a's," and so on — because you must remember exactly how many a's you saw in order to accept the same number of b's. Since `n` is unbounded, you'd need an infinite number of states. FSMs have a *finite* state count by definition. The construction fails.
+        To build the FSM, you'd need one state for "seen 0 a's," another for "seen 1 a," another for "seen 2 a's," and so on, because you must remember exactly how many a's you saw in order to accept the same number of b's. Since `n` is unbounded, you'd need an infinite number of states. FSMs have a *finite* state count by definition. The construction fails.
 
-        **What you'd need that FSMs don't have:** A counter — memory that grows with the input. An FSM's only memory is its current state, which is fixed at design time. A **pushdown automaton** (PDA) — an FSM extended with a stack — can solve this: push one symbol per `a`, then pop one per `b`. When the stack is empty after all the b's, accept.
+        **What you'd need that FSMs don't have:** a counter, memory that grows with the input. An FSM's only memory is its current state, chosen from a set fixed at design time. A **pushdown automaton** (PDA), an FSM extended with a stack, can solve this: push one symbol per `a`, then pop one per `b`. When the stack is empty after all the b's, accept.
 
-        **Formal argument (Pumping Lemma sketch):** Suppose `L` were regular with pump length `p`. Consider the string `a^p b^p`. The pump substring must fall entirely within the a's (at the start). Repeating the pump — pumping up — produces `a^{p+k} b^p` for some `k > 0`. This string is not in `L` because it has more a's than b's. Contradiction. Therefore `L` is not regular.
+        **Formal argument (pumping lemma sketch):** The pumping lemma says every regular language has a *pump length* `p`: any string in the language at least `p` long can be split as `xyz`, with `y` non-empty and `xy` no longer than `p`, so that repeating `y` any number of times keeps the string in the language. (Intuition: a long enough input must revisit some state, and the loop between visits can be repeated.) Suppose `L` were regular with pump length `p`. Consider the string `a^p b^p`. Because `xy` is at most `p` long, the pumped part `y` falls entirely within the a's. Repeating the pump — pumping up — produces `a^{p+k} b^p` for some `k > 0`. This string is not in `L` because it has more a's than b's. Contradiction. Therefore `L` is not regular.
 
-        **Why this matters in practice:** `{a^n b^n}` is the canonical example of why regex cannot match balanced parentheses or validate matching XML/HTML tags. Those structures require counting depth, which requires a stack — which is exactly what parsers provide.
+        **Why this matters in practice:** `{a^n b^n}` is the canonical example of why regex cannot match balanced parentheses or validate matching XML/HTML tags. Those structures require counting depth, which requires a stack, which is exactly what parsers provide.
 
 ## Key Takeaways
 
@@ -717,26 +725,27 @@ FSMs appear in system design interviews as state modeling problems, and in lower
 | **State** | A configuration the machine can be in |
 | **Transition** | Rule for moving between states |
 | **Initial State** | Where computation begins |
-| **Accepting State** | Success! Input is valid |
-| **DFA** | Deterministic — one transition per input |
-| **NFA** | Non-deterministic — multiple options possible |
+| **Accepting State** | Ending here means the input is accepted |
+| **DFA** | Deterministic: exactly one transition per state and input |
+| **NFA** | Non-deterministic: several transitions, or none, possible |
+| **Pushdown automaton** | An FSM plus a stack: recognizes nesting, which an FSM can't |
 | **Regular Language** | What FSMs can recognize |
 
 ## What's Next
 
-If you're following the [Languages & Parsing](../essentials/regular_expressions.md) deep dive, the next step is **[Regular Expressions: The Formal Model](regular_expressions.md)** — the formal model you just learned is exactly what powers a regex engine underneath.
+- **[Regular Expressions: The Formal Model](regular_expressions.md)** — how regex patterns compile to the automata on this page, why backtracking causes ReDoS, and what regex cannot match.
 
 ## Further Reading
 
 **On This Site**
 
-- [Regular Expressions: The Formal Model](regular_expressions.md) — How regex patterns compile to automata, why backtracking causes ReDoS, and what regex cannot match
+- [How Parsers Work](how_parsers_work.md) — the stack-based machinery that picks up where FSMs stop
 
 **External**
 
-- Sipser, Michael. *Introduction to the Theory of Computation* — The standard university text; Chapter 1 covers finite automata and regular languages in full formal detail
-- Cox, Russ. ["Regular Expression Matching Can Be Simple And Fast"](https://swtch.com/~rsc/regexp/regexp1.html) — Explains why DFA-based engines guarantee linear time; directly relevant to the ReDoS discussion above
+- Sipser, Michael. *Introduction to the Theory of Computation* — the standard university text; Chapter 1 covers finite automata and regular languages in full formal detail
+- Cox, Russ. ["Regular Expression Matching Can Be Simple And Fast"](https://swtch.com/~rsc/regexp/regexp1.html) — explains why automaton-based engines guarantee linear time; directly relevant to the ReDoS discussion above
 
 ---
 
-FSMs are the "hello world" of computation theory — simple enough to fully understand, powerful enough to be genuinely useful. They're also a practical engineering tool: making state explicit, transitions enumerable, and behavior testable. When a system's complexity comes from the number of states rather than the logic within each state, an FSM is usually the right model.
+FSMs are the "hello world" of computation theory: simple enough to understand fully, and useful enough to show up in every layer of the stack. They're also a practical engineering tool: making state explicit, transitions enumerable, and behavior testable. When a system's complexity comes from the number of states rather than the logic within each state, an FSM is usually the right model.

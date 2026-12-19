@@ -29,7 +29,7 @@ Regex gets copied from Stack Overflow constantly. `^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9
 
 **This is the reference that makes those patterns readable.**
 
-Regular expressions are a pattern language for matching, extracting, and transforming text. Every working engineer uses them; few have a complete mental model. This article closes that gap.
+Regular expressions (regex) are a pattern language for matching, extracting, and transforming text. Using them and having a complete mental model of them are different things. This page builds that model in order: the building blocks, quantifiers, groups and backreferences, anchors, lookaround, flags in six languages, practical patterns, and the pitfalls that cause incidents.
 
 !!! info "Learning Objectives"
 
@@ -45,47 +45,51 @@ Regular expressions are a pattern language for matching, extracting, and transfo
 
 Regex appears throughout a working engineer's day:
 
-- **`grep` and command-line tools** — `grep -E 'ERROR|FATAL' app.log` is regex pattern matching
-- **IDE find-and-replace** — VS Code and IntelliJ's regex mode uses this exact syntax
-- **Input validation** — email, phone, zip code validators in every web form
-- **Log parsing** — extracting timestamps, log levels, and messages from structured log output
-- **URL routing** — Rails, Django, and Express route patterns use regex under the hood
-- **`sed`, `awk`, `perl -pe`** — every time you've transformed text on the command line
-- **Database queries** — `WHERE column REGEXP 'pattern'` in MySQL; `~` in PostgreSQL
+- **`grep` and command-line tools:** `grep -E 'ERROR|FATAL' app.log` is regex pattern matching
+- **IDE (integrated development environment) find-and-replace:** VS Code and IntelliJ's regex mode use this syntax
+- **Input validation:** email, phone, and postal code validators in web forms
+- **Log parsing:** extracting timestamps, log levels, and messages from structured log output
+- **URL routing:** Django, Express, and Rails compile route patterns into regexes or regex-like matchers
+- **`sed`, `awk`, `perl -pe`:** transforming text on the command line
+- **Database queries:** `WHERE column REGEXP 'pattern'` in MySQL; `~` in PostgreSQL
 
 ## Why This Matters for Production Code
 
+Regex earns its place in four kinds of production work, and the fourth is a way it causes outages:
+
 === ":material-magnify: Log Analysis"
 
-    Every production incident starts with log parsing. The pattern `grep -E '\[ERROR\].*request_id=abc123' app.log` replaces 50 lines of string splitting and loop logic. Log shipping pipelines like Logstash and Fluentd use regex-based pattern matching to extract structured fields from unstructured log lines.
+    Most incident investigations involve searching logs. The pattern `grep -E '\[ERROR\].*request_id=abc123' app.log` replaces 50 lines of string splitting and loop logic. Log shipping pipelines like Logstash and Fluentd use regex-based pattern matching to extract structured fields from unstructured log lines.
 
 === ":material-shield-check: Input Validation"
 
-    Email addresses, phone numbers, passwords, credit cards — every input your API accepts needs format validation. Regex encodes complex rules declaratively: `^(?=.*\d)(?=.*[a-zA-Z]).{8,}$` is a complete password policy in one pattern.
+    Email addresses, phone numbers, postal codes: every input your API accepts needs format validation. Regex encodes such rules declaratively: `^(?=.*\d)(?=.*[a-zA-Z]).{8,}$` expresses a whole composition rule in one pattern. (It's a syntax example, not a recommendation: current guidance, [NIST SP 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html), favors a minimum length and a check against breached passwords over composition rules.)
 
     Use regex for *format* validation (does this look like an email?), not *semantic* validation (is this email address real?). Send a confirmation email for that.
 
 === ":material-transfer: Data Transformation"
 
-    ETL pipelines, data migrations, and API normalization involve transforming text. Capturing groups extract structured data from unstructured input — timestamps from log entries, reformatted phone numbers, normalized addresses from multiple source formats.
+    Extract-transform-load (ETL) pipelines, data migrations, and API normalization involve transforming text. Capturing groups extract structured data from unstructured input: timestamps from log entries, reformatted phone numbers, normalized addresses from multiple source formats.
 
 === ":material-alert: ReDoS Vulnerabilities"
 
-    Patterns with nested quantifiers like `(a+)+` can trigger catastrophic backtracking — exponential runtime against adversarial input. This caused real outages at Cloudflare, Stack Overflow, and others.
+    Patterns with nested quantifiers like `(a+)+` can trigger catastrophic backtracking: exponential runtime against adversarial input, the basis of regular expression denial of service (ReDoS). Backtracking regexes have caused real outages, including [Stack Overflow in 2016](https://stackstatus.tumblr.com/post/147710624694/outage-postmortem-july-20-2016) and [Cloudflare in 2019](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/).
 
-    The practical fix: avoid nested quantifiers. For the theory of *why* this happens — how regex engines compile to automata and where the explosion comes from — see [Regular Expressions: The Formal Model](../efficiency/regular_expressions.md).
+    The practical fix: avoid nested quantifiers. For the theory of *why* this happens (how regex engines compile to automata, and where the explosion comes from), see [Regular Expressions: The Formal Model](../efficiency/regular_expressions.md).
 
 ## What is a Regular Expression?
 
 A regular expression is a pattern that describes a set of strings. Instead of listing every valid string, you describe the *rules* for what makes a string valid.
 
-``` title="Email Address Pattern" linenums="1"
+```text title="Email Address Pattern" linenums="1"
 ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
 ```
 
-That monstrosity matches email addresses. Let's learn to read (and write) these things.
+That pattern matches most everyday email addresses (not every address the standard allows). The sections below build up everything needed to read it.
 
 ## Basic Building Blocks
+
+Every pattern is built from four kinds of pieces: literals, metacharacters, character classes, and shorthand classes.
 
 ### Literal Characters
 
@@ -129,18 +133,22 @@ Common patterns have shortcuts:
 | `\D` | `[^0-9]` | Not a digit |
 | `\w` | `[a-zA-Z0-9_]` | Word character |
 | `\W` | `[^a-zA-Z0-9_]` | Not a word character |
-| `\s` | `[ \t\n\r]` | Whitespace |
-| `\S` | `[^ \t\n\r]` | Not whitespace |
+| `\s` | `[ \t\n\r\f\v]` | Whitespace |
+| `\S` | `[^ \t\n\r\f\v]` | Not whitespace |
 
-??? warning "Unicode and `\w`"
+The "Equivalent" column is the ASCII meaning. Engines differ once Unicode is involved, which the warning below covers.
 
-    By default in many engines, `\w` matches only ASCII (a-z, A-Z, 0-9, _). It won't match accented letters ("é", "ñ"), non-Latin alphabets, or emoji.
+??? warning "Unicode, `\w`, and `\d`"
 
-    - **JavaScript**: Use the `u` flag: `/\w+/u`
-    - **Python**: `re.UNICODE` is default in Python 3
-    - **Or be explicit**: `[a-zA-ZÀ-ÿ]` for Latin with accents
+    In JavaScript, Go, and Java (by default), `\w` and `\d` are ASCII-only: `\w` won't match "é", "ñ", or non-Latin scripts. In Python 3, `str` patterns are Unicode-aware by default, so `\w` matches "é" and `\d` matches digits from other scripts (such as Arabic-Indic "٣"), which can surprise code that then calls `int()`.
+
+    - **JavaScript**: the `u` flag does *not* widen `\w`; use a Unicode property escape instead: `/\p{L}+/u` matches letters in any script
+    - **Python**: pass `re.ASCII` for ASCII-only `\w` and `\d`; for "any letter", `[^\W\d_]` works (Python's built-in `re` has no `\p{...}`)
+    - **Java**: `Pattern.UNICODE_CHARACTER_CLASS` makes `\w` and `\d` Unicode-aware
 
 ## Quantifiers: How Many?
+
+A quantifier follows a character or group and says how many times it may repeat:
 
 | Quantifier | Meaning | Example | Matches |
 |:-----------|:--------|:--------|:--------|
@@ -153,17 +161,17 @@ Common patterns have shortcuts:
 
 ### Greedy vs Lazy
 
-By default, quantifiers are *greedy* — they match as much as possible:
+By default, quantifiers are *greedy*: they match as much as possible.
 
-``` title="Greedy Matching" linenums="1"
+```text title="Greedy Matching" linenums="1"
 Pattern: <.*>
 String:  <div>hello</div>
 Match:   <div>hello</div>  (the whole thing!)
 ```
 
-Add `?` for *lazy* matching — match as little as possible:
+Add `?` for *lazy* matching, which matches as little as possible:
 
-``` title="Lazy Matching" linenums="1"
+```text title="Lazy Matching" linenums="1"
 Pattern: <.*?>
 String:  <div>hello</div>
 Match:   <div>  (just the first tag)
@@ -171,11 +179,13 @@ Match:   <div>  (just the first tag)
 
 ## Grouping and Alternatives
 
+Parentheses and the pipe let a pattern treat several characters as one unit, or accept one of several options.
+
 ### Groups: `( )`
 
 Parentheses group patterns together:
 
-``` title="Grouping Examples" linenums="1"
+```text title="Grouping Examples" linenums="1"
 (ab)+     # One or more "ab": "ab", "abab", "ababab"
 (cat|dog) # "cat" or "dog"
 ```
@@ -188,16 +198,16 @@ Groups also *capture* what they match for later use:
 import re
 
 match = re.search(r'(\d{3})-(\d{4})', 'Call 555-1234')  # (1)!
-print(match.group(0))  # "555-1234" (entire match)
-print(match.group(1))  # "555" (first capture group)
-print(match.group(2))  # "1234" (second capture group)
+print(match.group(0))  # (2)!
+print(match.group(1))  # (3)!
+print(match.group(2))  # "1234"
 ```
 
 1. Two capturing groups: 3 digits, hyphen, 4 digits
-2. Group 0 is always the entire matched string
-3. Groups 1, 2, 3... correspond to left parentheses in order
+2. Prints `555-1234`: group 0 is always the entire matched string
+3. Prints `555`: groups 1, 2, 3... are numbered by their left parentheses, in order
 
-**Practical use — reformatting phone numbers:**
+**Practical use: reformatting phone numbers.**
 
 ```python title="Reformatting with Capture Groups" linenums="1"
 import re
@@ -212,7 +222,7 @@ print(formatted)  # (555) 123-4567
 
 When you need grouping but don't need to capture:
 
-``` title="Non-Capturing Group" linenums="1"
+```text title="Non-Capturing Group" linenums="1"
 (?:ab)+   # Groups "ab" for the quantifier without creating a capture
 ```
 
@@ -220,23 +230,25 @@ When you need grouping but don't need to capture:
 
 Match *the same text again* that was captured by an earlier group:
 
-``` title="Finding Duplicate Words" linenums="1"
+```text title="Finding Duplicate Words" linenums="1"
 (\w+)\s+\1   # Matches "the the", "is is", "error error"
 ```
 
-`\1` matches exactly the text captured by Group 1. If Group 1 captured "the", then `\1` only matches "the" at that position — not any other word.
+`\1` matches exactly the text captured by Group 1. If Group 1 captured "the", then `\1` only matches "the" at that position, not any other word.
 
 **Matching paired HTML tags:**
 
-``` title="Matching Paired Tags" linenums="1"
+```text title="Matching Paired Tags" linenums="1"
 <(\w+)>.*?</\1>   # Matches <div>content</div>, not <div>content</span>
 ```
 
 ??? tip "Backreferences and the Formal Model"
 
-    Backreferences are powerful but technically step outside the regular language model. An FSM has no memory beyond its current state — it can't remember arbitrary captured text. This is why high-performance engines like `re2` don't support `\1`. For the full explanation, see [Regular Expressions: The Formal Model](../efficiency/regular_expressions.md#backreferences-break-the-model).
+    Backreferences are powerful but step outside the regular language model. A finite state machine (FSM) has no memory beyond its current state, so it can't remember arbitrary captured text. This is why linear-time engines like RE2 (and Go's `regexp` and Rust's `regex` crate, which follow it) don't support `\1`. For the full explanation, see [Regular Expressions: The Formal Model](../efficiency/regular_expressions.md#backreferences-break-the-model).
 
 ## Anchors and Boundaries
+
+Anchors match a position rather than a character:
 
 | Anchor | Meaning |
 |:-------|:--------|
@@ -247,7 +259,7 @@ Match *the same text again* that was captured by an earlier group:
 
 **Word boundaries** prevent partial matches:
 
-``` title="Word Boundary Example" linenums="1"
+```text title="Word Boundary Example" linenums="1"
 Pattern: \bcat\b
 Matches: "the cat sat" ✓
 Doesn't match: "category" ✗, "bobcat" ✗
@@ -255,7 +267,7 @@ Doesn't match: "category" ✗, "bobcat" ✗
 
 ## Lookahead and Lookbehind
 
-These match a position without consuming characters:
+Lookaround assertions also match a position without consuming characters:
 
 | Syntax | Name | Meaning |
 |:-------|:-----|:--------|
@@ -264,15 +276,17 @@ These match a position without consuming characters:
 | `(?<=...)` | Positive lookbehind | Preceded by ... |
 | `(?<!...)` | Negative lookbehind | NOT preceded by ... |
 
-**Example — password must contain a digit and a letter:**
+**Example: a password that must contain a digit and a letter.**
 
-``` title="Password Validation with Lookaheads" linenums="1"
+```text title="Password Validation with Lookaheads" linenums="1"
 ^(?=.*\d)(?=.*[a-zA-Z]).{8,}$
 ```
 
-- `(?=.*\d)` — somewhere ahead, there's a digit
-- `(?=.*[a-zA-Z])` — somewhere ahead, there's a letter
-- `.{8,}` — at least 8 characters total
+- `(?=.*\d)`: somewhere ahead, there's a digit
+- `(?=.*[a-zA-Z])`: somewhere ahead, there's a letter
+- `.{8,}`: at least 8 characters total
+
+Go's `regexp` and Rust's `regex` crate reject lookaround entirely (`regexp.Compile` returns an error), because it doesn't fit their linear-time design. In those languages, run two simpler checks in code instead.
 
 ## Flags and Modifiers
 
@@ -312,12 +326,12 @@ Flags change how the engine interprets your pattern:
     ```go title="Flags in Go" linenums="1"
     import "regexp"
 
-    // Go uses inline flags inside the pattern
-    regexp.MatchString(`(?i)hello`, text)     // Case insensitive
-    regexp.FindAllString(`\d+`, text, -1)     // Find all (-1 = no limit)
-    regexp.MatchString(`(?m)^line`, text)     // Multiline
-    regexp.MatchString(`(?s).`, text)         // Dotall
-    regexp.MatchString(`(?im)hello`, text)    // Multiple flags
+    // Go uses inline flags inside the pattern; MatchString returns (bool, error)
+    regexp.MatchString(`(?i)hello`, text)                    // Case insensitive
+    regexp.MustCompile(`\d+`).FindAllString(text, -1)        // Find all (-1 = no limit)
+    regexp.MatchString(`(?m)^line`, text)                    // Multiline
+    regexp.MatchString(`(?s)a.b`, text)                      // Dotall
+    regexp.MatchString(`(?im)hello`, text)                   // Multiple flags
     ```
 
 === ":material-language-rust: Rust"
@@ -348,17 +362,19 @@ Flags change how the engine interprets your pattern:
     ```cpp title="Flags in C++" linenums="1"
     #include <regex>
 
-    std::regex re("hello", std::regex::icase);
-    std::regex re("^line", std::regex::multiline);
-    // No dotall flag in C++ — use [\s\S] instead of .
-    std::regex re("hello", std::regex::icase | std::regex::multiline);
+    std::regex ci("hello", std::regex::icase);
+    std::regex ml("^line", std::regex::multiline);  // C++17, ECMAScript grammar
+    // No dotall flag in C++: use [\s\S] instead of .
+    std::regex both("hello", std::regex::icase | std::regex::multiline);
     ```
 
 ## Practical Patterns
 
+Four patterns come up again and again; each tab breaks one down and names its limits.
+
 === ":material-email: Email Address"
 
-    ``` title="Email Pattern" linenums="1"
+    ```text title="Email Pattern" linenums="1"
     ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
     ```
 
@@ -371,11 +387,11 @@ Flags change how the engine interprets your pattern:
 
     ??? warning "Email Validation Reality"
 
-        This is a simplification. The actual spec ([RFC 5322](https://www.rfc-editor.org/rfc/rfc5322.html)) is absurdly complex. In practice: check for `@` and send a confirmation email.
+        This is a simplification. The actual specification ([RFC 5322](https://www.rfc-editor.org/rfc/rfc5322.html)) allows far more, including quoted local parts and comments. In practice: check for an `@`, and send a confirmation email.
 
 === ":material-phone: Phone Numbers"
 
-    ``` title="US Phone Number" linenums="1"
+    ```text title="US Phone Number" linenums="1"
     ^\(?(\d{3})\)?[-.\s]?(\d{3})[-.\s]?(\d{4})$
     ```
 
@@ -385,13 +401,13 @@ Flags change how the engine interprets your pattern:
 
         This allows `(555-123-4567` (open paren, no close). Stricter version:
 
-        ``` title="Strict Parentheses" linenums="1"
+        ```text title="Strict Parentheses" linenums="1"
         ^(\(\d{3}\)|\d{3})[-.\s]?(\d{3})[-.\s]?(\d{4})$
         ```
 
 === ":material-ip-network: IP Address"
 
-    ``` title="IPv4 Address" linenums="1"
+    ```text title="IPv4 Address" linenums="1"
     ^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$
     ```
 
@@ -401,7 +417,7 @@ Flags change how the engine interprets your pattern:
 
 === ":material-file-document: Log Parsing"
 
-    ``` title="Structured Log Pattern" linenums="1"
+    ```text title="Structured Log Pattern" linenums="1"
     ^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] \[(\w+)\] (.*)$
     ```
 
@@ -412,6 +428,8 @@ Flags change how the engine interprets your pattern:
     - Group 3: `Something went wrong`
 
 ## Regex in Your Language
+
+The same three operations (first match, all matches, replace) in each language:
 
 === ":material-language-python: Python"
 
@@ -482,22 +500,26 @@ Flags change how the engine interprets your pattern:
     grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}' logfile.txt
 
     # Extract matches only (not whole lines)
-    grep -oE '\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}' logfile.txt
+    grep -oE '[0-9]{1,3}(\.[0-9]{1,3}){3}' logfile.txt
     ```
 
+    `grep -E` uses POSIX extended regex, which has no `\d`. GNU grep treats `\d` as a plain `d` (with a "stray \ before d" warning), so a pattern written with `\d` silently matches the wrong thing. Use `[0-9]`, or `grep -P` for Perl-compatible syntax where GNU grep supports it.
+
 ## Common Pitfalls
+
+Three mistakes account for most regex bugs in production code.
 
 ### Catastrophic Backtracking
 
 Patterns with nested quantifiers can cause exponential runtime against crafted input:
 
-``` title="Dangerous Pattern" linenums="1"
+```text title="Dangerous Pattern" linenums="1"
 (a+)+b    # Against "aaaaaaaaac", the engine tries every way to split the a's
 ```
 
-This has caused real outages (Cloudflare 2019, Stack Overflow). The fix: flatten to a single quantifier.
+In Python, each extra `a` roughly doubles the time: 18 characters take about 0.01 seconds, 22 take about 0.2, and 40 would take hours. This has caused real outages (Stack Overflow 2016, Cloudflare 2019). The fix: flatten to a single quantifier.
 
-``` title="Safe Rewrite" linenums="1"
+```text title="Safe Rewrite" linenums="1"
 a+b   # One quantifier — no choice points to backtrack through
 ```
 
@@ -507,7 +529,7 @@ For the theory of why this happens, see [Regular Expressions: The Formal Model](
 
 `\d{3}-\d{4}` matches "555-1234" anywhere in a string, including inside longer text. Add anchors when you need a full-string match:
 
-``` title="With Anchors" linenums="1"
+```text title="With Anchors" linenums="1"
 ^\d{3}-\d{4}$
 ```
 
@@ -515,7 +537,7 @@ For the theory of why this happens, see [Regular Expressions: The Formal Model](
 
 To match literal special characters, escape them with `\`:
 
-``` title="Escaping" linenums="1"
+```text title="Escaping" linenums="1"
 \.  \*  \+  \?  \[  \]  \(  \)  \{  \}  \^  \$  \|  \\
 ```
 
@@ -527,7 +549,7 @@ Regex problems appear in interviews either as direct tasks ("write a pattern to 
 
 ??? question "Write a regex to validate a phone number / extract all URLs from this text"
 
-    You'll be expected to know `\d`, `\w`, `\s`, quantifiers (`+`, `*`, `?`, `{n,m}`), anchors (`^`, `$`), and groups `()`. The key technique: read a pattern aloud — "one or more digits, then a hyphen, then more digits" maps directly to `\d+-\d+`.
+    You'll be expected to know `\d`, `\w`, `\s`, quantifiers (`+`, `*`, `?`, `{n,m}`), anchors (`^`, `$`), and groups `()`. The key technique: read a pattern aloud. "One or more digits, then a hyphen, then more digits" maps directly to `\d+-\d+`.
 
 ??? question "What's the difference between greedy and lazy matching?"
 
@@ -535,11 +557,11 @@ Regex problems appear in interviews either as direct tasks ("write a pattern to 
 
 ??? question "Why shouldn't you parse HTML with regex?"
 
-    HTML allows arbitrary nesting, which requires counting and memory beyond what finite automata provide. Any regex that looks like it handles nesting will fail on edge cases — malformed input, deeply nested tags, or attributes with angle brackets. Use a proper HTML parser.
+    HTML allows arbitrary nesting, which requires counting and memory beyond what finite automata provide. Any regex that looks like it handles nesting will fail on edge cases: malformed input, deeply nested tags, or attributes with angle brackets. Use a proper HTML parser.
 
 ??? question "What is catastrophic backtracking / ReDoS?"
 
-    Certain patterns like `(a+)+` create exponential backtracking on adversarial input — 30 characters can trigger billions of match attempts. Nested quantifiers on overlapping character classes are the warning sign.
+    Certain patterns like `(a+)+` create exponential backtracking on adversarial input: 30 characters can trigger about a billion match attempts. Nested quantifiers on overlapping character classes are the warning sign.
 
 ## Practice Problems
 
@@ -555,11 +577,11 @@ Regex problems appear in interviews either as direct tasks ("write a pattern to 
 
         **Pattern**: `^https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/[^\s]*)?$`
 
-        - `^https?` — "http" or "https" (`s` is optional)
-        - `://` — literal
-        - `[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}` — domain and TLD
-        - `(/[^\s]*)?` — optional path (any non-whitespace after `/`)
-        - `$` — end of string
+        - `^https?`: "http" or "https" (`s` is optional)
+        - `://`: literal
+        - `[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}`: domain and top-level domain (TLD)
+        - `(/[^\s]*)?`: optional path (any non-whitespace after `/`)
+        - `$`: end of string
 
 ??? question "Practice Problem 2: Date Validation"
 
@@ -569,9 +591,9 @@ Regex problems appear in interviews either as direct tasks ("write a pattern to 
 
         **Pattern**: `^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$`
 
-        - `\d{4}` — four-digit year
-        - `(0[1-9]|1[0-2])` — month 01–09 or 10–12
-        - `(0[1-9]|[12]\d|3[01])` — day 01–09, 10–29, or 30–31
+        - `\d{4}`: four-digit year
+        - `(0[1-9]|1[0-2])`: month 01–09 or 10–12
+        - `(0[1-9]|[12]\d|3[01])`: day 01–09, 10–29, or 30–31
 
         Note: This rejects month 13 but accepts February 31. For calendar-valid dates, parse the numbers and validate in code.
 
@@ -583,13 +605,13 @@ Regex problems appear in interviews either as direct tasks ("write a pattern to 
 
         **Pattern**: `\b(\w+)\s+\1\b`
 
-        - `\b` — word boundary (prevents matching partial words)
-        - `(\w+)` — capture one or more word characters as Group 1
-        - `\s+` — one or more whitespace characters
-        - `\1` — backreference: must match the exact text captured by Group 1
-        - `\b` — closing word boundary
+        - `\b`: word boundary (prevents matching partial words)
+        - `(\w+)`: capture one or more word characters as Group 1
+        - `\s+`: one or more whitespace characters
+        - `\1`: backreference, which must match the exact text captured by Group 1
+        - `\b`: closing word boundary
 
-        Note: This uses a backreference, which technically steps outside the regular language model — FSMs can't remember arbitrary captured text. See [Regular Expressions: The Formal Model](../efficiency/regular_expressions.md#backreferences-break-the-model) for why.
+        Note: This uses a backreference, which steps outside the regular language model, because FSMs can't remember arbitrary captured text. See [Regular Expressions: The Formal Model](../efficiency/regular_expressions.md#backreferences-break-the-model) for why.
 
 ## Key Takeaways
 
@@ -601,7 +623,7 @@ Regex problems appear in interviews either as direct tasks ("write a pattern to 
 | Zero or more | `*` | `a*` matches "", "a", "aaa" |
 | One or more | `+` | `a+` matches "a", "aaa" |
 | Optional | `?` | `colou?r` matches both spellings |
-| Alternation | `\|` | `cat\|dog` matches either |
+| Alternation | <code>&#124;</code> | <code>cat&#124;dog</code> matches either |
 | Capture group | `(...)` | `(\d{3})` captures three digits |
 | Non-capturing | `(?:...)` | `(?:ab)+` groups without capturing |
 | Backreference | `\1` | `(\w+)\s+\1` finds repeated words |
@@ -610,7 +632,7 @@ Regex problems appear in interviews either as direct tasks ("write a pattern to 
 
 ## What's Next
 
-If you're following the [Languages & Parsing](../essentials/regular_expressions.md) deep dive, the next step is **[Finite State Machines (FSMs)](../efficiency/finite_state_machines.md)** — the formal model that explains why regex engines, lexers, and network protocols all work the way they do.
+- **[Finite State Machines (FSMs)](../efficiency/finite_state_machines.md)** — the formal model that explains why regex engines, lexers, and network protocols all work the way they do.
 
 ## Further Reading
 
@@ -627,4 +649,4 @@ If you're following the [Languages & Parsing](../essentials/regular_expressions.
 
 ---
 
-Regular expressions look like line noise until suddenly they don't — and then you'll reach for them constantly. Build patterns piece by piece, test at [Regex101](https://regex101.com/), and resist the urge to write everything in one inscrutable expression. Understanding the syntax is the first step; understanding the engine is what separates regex that works from regex that causes incidents.
+Regular expressions look like line noise until suddenly they don't, and then they become a constant tool. Build patterns piece by piece, test at [Regex101](https://regex101.com/), and resist the urge to write everything in one inscrutable expression. Understanding the syntax is the first step; understanding the engine is what separates regex that works from regex that causes incidents.

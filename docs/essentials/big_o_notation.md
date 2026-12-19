@@ -6,11 +6,11 @@ description: Understand Big-O notation for software engineers. Learn how to iden
 
 # Big-O Notation: Why Your Code Is Slow
 
-Your PR got rejected. The reviewer said it's "$O(n^2)$" and suggested a "more efficient approach." You nodded, made some changes, and it got approved. But you couldn't quite explain *why* the new version was faster—or predict when your code might become a problem next time.
+In code review, "this is $O(n^2)$" is one of the most common objections a pull request (PR) gets. The fix that follows is usually a set or a dictionary, and the new version is faster, but the *why*, and the ability to predict where the next slowdown will come from, often stays fuzzy.
 
 **This is the theory you were missing.**
 
-Big-O notation isn't academic gatekeeping. It's the language engineers use to discuss performance, predict scaling issues, and make informed decisions about trade-offs. Once you understand it, you'll start seeing it everywhere—in code reviews, in architecture discussions, and in every `.sort()` call you've ever made without thinking twice.
+Big-O notation is the language engineers use to discuss performance, predict scaling issues, and make informed decisions about trade-offs. Once it clicks, it shows up everywhere: in code reviews, in architecture discussions, and in every `.sort()` call. This page builds it from the ground up: what it measures, the simplification rules, the six complexity classes you'll meet in real code, and where it matters in production.
 
 !!! info "Learning Objectives"
 
@@ -24,18 +24,18 @@ Big-O notation isn't academic gatekeeping. It's the language engineers use to di
 
 ## Where You Might Have Seen This
 
-You've already been doing Big-O thinking, even if you didn't have the vocabulary for it:
+Big-O thinking is already part of everyday engineering, even without the vocabulary:
 
-- **Database queries:** That query that's "fine with 1,000 rows but times out with 1 million"? That's an $O(n)$ full table scan where n grew to a painful size. Adding an index changed it to $O(\log n)$—that's why your DBA keeps asking about missing indexes.
+- **Database queries:** That query that's "fine with 1,000 rows but times out with 1 million"? That's an $O(n)$ full table scan where n grew to a painful size. Adding an index changed it to $O(\log n)$, which is why database administrators (DBAs) keep asking about missing indexes.
 - **Code review feedback:** When a reviewer says "this nested loop will be slow at scale," they're telling you you've written $O(n^2)$ code. They've seen where this ends up in production.
-- **Production incidents:** "Response times spiked when we hit 100k users" means an algorithm that was acceptable at n=1,000 became intolerable at n=100,000. The code didn't change—the input size did.
+- **Production incidents:** "Response times spiked when we hit 100k users" means an algorithm that was acceptable at n=1,000 became intolerable at n=100,000. The code didn't change; the input size did.
 - **Interview questions:** "What's the time complexity of your solution?" is the interviewer asking you to think in Big-O. "$O(n)$" or "$O(n \log n)$" is the vocabulary they're looking for.
 
 Every time someone talks about code "not scaling," they're describing a Big-O problem.
 
 ## What Big-O Actually Measures
 
-Big-O notation describes how an algorithm's resource usage **grows** as input size grows. That word—*grows*—is doing all the work here.
+Big-O notation describes how an algorithm's resource usage **grows** as input size grows. That word, *grows*, is doing all the work here.
 
 Big-O doesn't tell you how fast your code is in absolute terms. It tells you how performance changes as your data gets bigger. The key question to ask is: **"If I double my input, what happens to the time?"**
 
@@ -54,13 +54,15 @@ That framing cuts through a lot of confusion. A function that takes 10ms with 1,
 
 When you analyze real code, you'll end up with expressions like $O(2n + 5)$ or $O(n^2 + n)$. Big-O simplifies these with two rules:
 
-1. **Drop constants.** $O(2n)$ becomes $O(n)$. $O(500)$ is still $O(1)$. Why? Because constants don't change the *shape* of growth. Whether your algorithm does 2 operations per element or 200, doubling the input still doubles the time. The constant shifts the curve up—it doesn't change how it grows. At production scale, the shape is what kills you.
+1. **Drop constants.** $O(2n)$ becomes $O(n)$. $O(500)$ is still $O(1)$. Why? Because constants don't change the *shape* of growth. Whether your algorithm does 2 operations per element or 200, doubling the input still doubles the time. The constant shifts the curve up; it doesn't change how it grows. At production scale, the shape is what kills you.
 
-2. **Drop lower-order terms.** $O(n^2 + n)$ becomes $O(n^2)$. At large $n$, the $n^2$ term so completely dominates the $n$ term that $n$ is noise. When $n = 1,000$: $n^2 = 1,000,000$ and $n = 1,000$. The $n$ term is 0.1% of the total—irrelevant.
+2. **Drop lower-order terms.** $O(n^2 + n)$ becomes $O(n^2)$. At large $n$, the $n^2$ term so completely dominates the $n$ term that $n$ is noise. When $n = 1,000$: $n^2 = 1,000,000$ and $n = 1,000$. The $n$ term is 0.1% of the total, which is noise.
 
 This is why Big-O feels intentionally imprecise at first. It captures growth behavior, not exact performance. And growth rate is what determines whether your code survives production.
 
 ### The Numbers That Matter
+
+Approximate operation counts make the gap between classes concrete:
 
 | Big-O | n=10 | n=100 | n=1,000 | n=1,000,000 |
 |:------|-----:|------:|--------:|------------:|
@@ -69,21 +71,23 @@ This is why Big-O feels intentionally imprecise at first. It captures growth beh
 | $O(n)$ | 10 | 100 | 1,000 | 1,000,000 |
 | $O(n \log n)$ | 33 | 664 | 9,966 | 19,931,569 |
 | $O(n^2)$ | 100 | 10,000 | 1,000,000 | 1,000,000,000,000 |
-| $O(2^n)$ | 1,024 | $1.27 \times 10^{30}$ | $\infty$ | $\infty$ |
+| $O(2^n)$ | 1,024 | $1.27 \times 10^{30}$ | $1.07 \times 10^{301}$ | a number with 301,030 digits |
 
 That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million items, it takes **11.5 days**. The code didn't change. The data did.
 
 ## Analyzing Your Code
 
+The six classes below cover almost everything you'll meet in real code. Each tab gives the intuition, the tell in the code, and the same examples in six languages.
+
 === "O(1) — Constant Time"
 
-    An $O(1)$ operation takes the same amount of time regardless of input size. Ten items or ten million—same cost.
+    An $O(1)$ operation takes the same amount of time regardless of input size. Ten items or ten million: same cost.
 
     The mental model: **the size of the collection is irrelevant.** When you do `users["alice"]`, Python doesn't scan through all the users looking for Alice. It runs Alice's key through a hash function that produces a number, uses that number to jump directly to the right memory location, and returns the value. One operation, regardless of how many users exist.
 
-    Array indexing works the same way. `items[42]` isn't a search—it's arithmetic. The runtime calculates `base_address + (42 × element_size)` and jumps straight there. Whether the array has 100 elements or 100 million, the calculation is identical.
+    Array indexing works the same way. `items[42]` is arithmetic, not a search. The runtime calculates `base_address + (42 × element_size)` and jumps straight there. Whether the array has 100 elements or 100 million, the calculation is identical.
 
-    This is why hash tables (Python `dict`, JavaScript `Map`, Go `map`) are such a foundational tool. They give you $O(1)$ lookups that scale to any size.
+    This is why hash tables (Python `dict`, JavaScript `Map`, Go `map`) are such a foundational tool. They give you $O(1)$ lookups on average at any size; the worst case, when many keys collide in one bucket, degrades toward $O(n)$, which is why language runtimes randomize their hash functions.
 
     === ":material-language-python: Python"
 
@@ -98,9 +102,9 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
             return config.get("feature_enabled", False)  # (3)!
         ```
 
-        1. Array index access is $O(1)$ — directly calculated from memory address
-        2. Dictionary lookup is $O(1)$ average — hash tables are powerful
-        3. Doesn't matter if config has 5 keys or 500
+        1. Array index access is $O(1)$: the address is calculated directly
+        2. Dictionary lookup is $O(1)$ on average
+        3. Same cost whether config has 5 keys or 500
 
     === ":material-language-javascript: JavaScript"
 
@@ -190,11 +194,11 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
 
 === "O(n) — Linear Time"
 
-    An $O(n)$ operation touches each element once. Double the input, double the time—it scales proportionally.
+    An $O(n)$ operation touches each element once. Double the input, double the time.
 
-    Here's something important to internalize: **$O(n)$ is often the best you can do.** If you need to find the maximum value in an unsorted list, you *must* look at every element. There's no shortcut. There's no clever trick. An $O(n)$ solution to that problem isn't slow—it's *optimal*.
+    **$O(n)$ is often the best you can do.** To find the maximum value in an unsorted list, you *must* look at every element; no shortcut exists. An $O(n)$ solution to that problem is *optimal*, not slow.
 
-    The tell in your code is a single loop that runs from start to end of your input. One pass = $O(n)$. The contents of the loop don't change this, as long as those contents are themselves $O(1)$. Comparisons, arithmetic, hash lookups, assignments inside the loop—all $O(1)$. The loop is the $O(n)$ part.
+    The tell in your code is a single loop that runs from start to end of your input. One pass = $O(n)$. The contents of the loop don't change this, as long as those contents are themselves $O(1)$. Comparisons, arithmetic, hash lookups, and assignments inside the loop are all $O(1)$. The loop is the $O(n)$ part.
 
     Every time you call `.map()`, `.filter()`, `.forEach()`, `reduce()`, or write a `for` loop over a list, you're doing $O(n)$ work. That's completely normal and expected.
 
@@ -221,9 +225,9 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
             return total
         ```
 
-        1. One pass through all items — no way around it for unsorted data
-        2. Worst case: target is last or not present — we look at everything
-        3. Must touch every element to compute sum — can't skip any
+        1. One pass through all items; there's no way around it for unsorted data (and an empty list raises `IndexError` on `items[0]`)
+        2. Worst case: the target is last or not present, so every element is checked
+        3. Every element contributes to the sum, so none can be skipped
 
     === ":material-language-javascript: JavaScript"
 
@@ -353,7 +357,7 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
 
     $O(n^2)$ typically means a loop inside a loop, and both loops iterate over your input. The intuition to burn into your memory: **for every item in your collection, you look at every other item.** With 1,000 items, that's roughly 1,000,000 operations. With 10,000 items, it's 100,000,000.
 
-    This is almost always what code reviewers are flagging. $O(n^2)$ functions are deceptively fine in development—your test data has 50 items and it runs in milliseconds. Promote that code to production against 500,000 records and you're looking at a timeout, a page full of alerts, and a very unpleasant post-mortem.
+    This is almost always what code reviewers are flagging. $O(n^2)$ functions are deceptively fine in development: test data has 50 items and runs in milliseconds. Promote that code to production against 500,000 records and you're looking at a timeout, a page full of alerts, and a very unpleasant post-mortem.
 
     The tell: a `for` loop inside a `for` loop, where both loops depend on the same input size. The critical question to ask yourself: *does the work inside the inner loop grow with the size of my data?* If yes, you're at $O(n^2)$ or worse.
 
@@ -384,8 +388,8 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
 
         1. Outer loop: n iterations
         2. Inner loop: up to n iterations for each outer iteration = n × n = n²
-        3. Single pass through items — one loop, not two
-        4. Set lookup is $O(1)$ — the inner loop is gone entirely
+        3. Single pass through items: one loop, not two
+        4. Set lookup is $O(1)$ on average, so the inner loop is gone entirely
 
     === ":material-language-javascript: JavaScript"
 
@@ -536,11 +540,13 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
         }
         ```
 
+    One subtlety: the two versions report repeats differently. Three copies of a value produce three matching pairs in the slow version and two hits in the fast one, so collect into a set if each duplicate should appear once.
+
     **The pattern to recognize:** Nested loops both iterating over your input is your signal. Ask "can I use a hash table to eliminate the inner loop?" The answer is usually yes, and the fix is almost always the same: build a set or map in one pass, then use $O(1)$ lookups instead of re-scanning.
 
 === "O(log n) — Logarithmic Time"
 
-    Logarithmic time is remarkable—and the intuition is simpler than the notation suggests.
+    Logarithmic time is remarkable, and the intuition is simpler than the notation suggests.
 
     Imagine you're playing the "guess the number" game. Someone is thinking of a number between 1 and 1,000. Instead of guessing randomly, you ask: "Higher or lower than 500?" They say "higher." You ask: "Higher or lower than 750?" And so on. Every question cuts the remaining possibilities in half.
 
@@ -572,9 +578,9 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
             return -1  # Not found
         ```
 
-        1. Check the middle element — is this the target?
-        2. Target is larger — discard the entire left half
-        3. Target is smaller — discard the entire right half
+        1. Check the middle element: is this the target?
+        2. Target is larger: discard the entire left half
+        3. Target is smaller: discard the entire right half
 
     === ":material-language-javascript: JavaScript"
 
@@ -692,11 +698,11 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
 
 === "O(n log n) — Linearithmic Time"
 
-    $O(n \log n)$ sits between linear and quadratic. It's "slightly worse than linear"—but dramatically better than $O(n^2)$. In practice, this is the complexity class of **efficient sorting algorithms**, and it comes up every time you call `.sort()`.
+    $O(n \log n)$ sits between linear and quadratic: slightly worse than linear, and dramatically better than $O(n^2)$. In practice, this is the complexity class of **efficient sorting algorithms**, and it comes up every time you call `.sort()`.
 
-    Why does sorting land here? Think about it this way: to sort n items using comparisons, each element needs to find its correct position. With a clever algorithm like merge sort, each element participates in approximately log n comparisons as data is repeatedly split in half and merged back together in order. n elements, each doing log n work = $O(n \log n)$.
+    Why does sorting land here? Merge sort splits the data in half repeatedly, which takes $\log n$ levels, and at every level each of the $n$ elements is copied once as the halves are merged back in order. $n$ work per level times $\log n$ levels is $O(n \log n)$.
 
-    In fact, $O(n \log n)$ is the *theoretical lower bound* for comparison-based sorting. No algorithm that determines order purely by comparing elements can be faster than this for general data—it's been mathematically proven. When you call `.sort()` in Python, JavaScript's `Array.prototype.sort()`, or Java's `Arrays.sort()`, this is what's running (Python uses Timsort, modern JavaScript engines typically use Timsort too—both $O(n \log n)$ average and worst case).
+    $O(n \log n)$ is also the *theoretical lower bound* for comparison-based sorting: any algorithm that learns the order only by comparing pairs of elements needs at least $\log_2(n!)$ comparisons in the worst case, and $\log_2(n!)$ grows as $n \log n$. (Sorts that don't compare, like radix sort on fixed-width integers, can beat it.) The built-in sorts all sit at this bound: Python's `list.sort()` is Timsort (refined with the "Powersort" merge policy since Python 3.11), V8's `Array.prototype.sort()` is Timsort too, and Java's `Arrays.sort()` uses Timsort for objects and a dual-pivot quicksort for primitives, falling back to heapsort when partitioning goes badly so the worst case stays $O(n \log n)$.
 
     The practical implication: if your algorithm sorts data as a step and then does one linear pass, your total complexity is $O(n \log n)$ + $O(n)$. Since $O(n \log n)$ dominates, you're $O(n \log n)$ overall. The sort controls your ceiling.
 
@@ -728,9 +734,9 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
             return result
         ```
 
-        1. Base case — a list of 0 or 1 items is already sorted
-        2. Split in half — this is where the log n comes from (log n levels of splitting)
-        3. Merge two sorted halves — O(n) work at each level, log n levels = O(n log n) total
+        1. Base case: a list of 0 or 1 items is already sorted
+        2. Split in half: this is where the $\log n$ comes from ($\log n$ levels of splitting)
+        3. Merge two sorted halves: $O(n)$ work at each level, $\log n$ levels, $O(n \log n)$ total
 
     === ":material-language-javascript: JavaScript"
 
@@ -895,11 +901,11 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
 
 === "O(2^n) — Exponential Time"
 
-    $O(2^n)$ is the complexity class you want to avoid entirely. The table showed you the numbers: at $n=100$, you're beyond $10^{30}$ operations—more than the number of atoms in the observable universe, regardless of hardware.
+    $O(2^n)$ is the complexity class you want to avoid entirely. The table showed the numbers: at $n=100$, that's about $1.27 \times 10^{30}$ operations. At a billion operations per second, that's roughly 40 trillion years, about 3,000 times the age of the universe, and faster hardware barely dents it.
 
     The intuition: **every new input doubles the work.** A recursive function that calls itself twice per input, without caching results, is the archetype. `fibonacci(5)` calls `fibonacci(4)` and `fibonacci(3)`. `fibonacci(4)` then calls `fibonacci(3)` again, and `fibonacci(2)`. The same subproblems are solved over and over, and the call tree doubles in size at each level.
 
-    The fix is almost always **memoization**—cache results you've already computed. What was $O(2^n)$ becomes $O(n)$: one computation per unique subproblem. This is the foundational insight of dynamic programming.
+    The fix is almost always **memoization**: cache results you've already computed. What was $O(2^n)$ becomes $O(n)$: one computation per unique subproblem. This is the foundational insight of dynamic programming.
 
     === ":material-language-python: Python"
 
@@ -921,7 +927,7 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
         ```
 
         1. Both recursive calls re-solve overlapping subproblems. `fibonacci_slow(40)` makes over 300 million calls.
-        2. `@lru_cache` memoizes automatically — subsequent calls return the cached result instantly instead of recursing.
+        2. `@lru_cache` memoizes automatically: repeat calls return the cached result instead of recursing. (Python's default recursion limit of 1,000 still applies, so very large `n` needs an iterative version.)
 
     === ":material-language-javascript: JavaScript"
 
@@ -1035,6 +1041,8 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
 
 ## Why This Matters for Production Code
 
+Two situations account for most Big-O problems in production: queries without the right index, and loops hidden inside other loops.
+
 === ":material-database: Database Queries"
 
     ```sql title="Same query — completely different behavior" linenums="1"
@@ -1044,19 +1052,19 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
     -- O(log n): with a B-tree index on email — same query, completely different behavior
     ```
 
-    When your users table has 100 rows, both queries are fast. At 10 million rows, the unindexed version reads every row—potentially thousands of disk I/O operations. The indexed version traverses a B-tree in about 24 comparisons and returns.
+    When the users table has 100 rows, both queries are fast. At 10 million rows, the unindexed version reads every row, potentially thousands of disk I/O operations. The indexed version traverses a B-tree in about 24 comparisons and returns.
 
-    That's the entire reason indexes exist. It's not magic—it's the database maintaining a sorted, tree-structured copy of that column, so it can binary-search instead of scan. When your DBA says "you need an index on that column," they're telling you your query is $O(n)$ and they want to make it $O(\log n)$.
+    That's the entire reason indexes exist: the database maintains a sorted, tree-structured copy of that column, so it can search by halving instead of scanning. "You need an index on that column" means "this query is $O(n)$, and it should be $O(\log n)$".
 
 === ":material-alert-circle: Works in Dev, Dies in Production"
 
-    Here's a scenario that plays out constantly. You have an API endpoint that loads users and checks their role against a list of allowed roles.
+    A common shape: an API endpoint loads users and checks each one's roles against a list of allowed roles.
 
     With 100 users, 5 roles each, checked against 10 allowed roles: 100 × 5 × 10 = 5,000 operations. Instant in dev.
 
-    With 50,000 users, 20 roles each, against 500 allowed roles: 50,000 × 20 × 500 = **500 million operations**. Your server is down.
+    With 50,000 users, 20 roles each, against 500 allowed roles: 50,000 × 20 × 500 = **500 million operations**. In Python, that's tens of seconds per request, long past any gateway timeout.
 
-    The fix is one line—convert `allowed_roles` to a set for $O(1)$ lookups:
+    The fix is one line: convert `allowed_roles` to a set for $O(1)$ lookups.
 
     === ":material-language-python: Python"
 
@@ -1192,19 +1200,19 @@ That $O(n^2)$ algorithm that runs in 1 second with 1,000 items? With 1 million i
 
     Total complexity drops from $O(n \times r \times a)$ to $O(n \times r)$. With 50,000 users: 50,000 × 20 = 1,000,000 operations. Completely manageable.
 
-Time and space complexity are linked — eliminating $O(n^2)$ loops usually means spending $O(n)$ extra memory on a hash table or set. Most of the time this is the right trade. In memory-constrained environments (embedded systems, serverless with tight limits), you may need the slower algorithm instead. Big-O gives you the vocabulary to make that call deliberately, not discover it during an incident at 2am.
+Time and space complexity are linked: eliminating $O(n^2)$ loops usually means spending $O(n)$ extra memory on a hash table or set. Most of the time this is the right trade. In memory-constrained environments (embedded systems, serverless with tight limits), you may need the slower algorithm instead. Big-O gives you the vocabulary to make that call deliberately, rather than discover it during an incident.
 
 ## Technical Interview Context
 
-Big-O fluency is table stakes — every engineer knows $O(n^2)$ is worse than $O(n \log n)$. The questions that separate candidates reveal whether you understand what Big-O *doesn't* capture.
+Basic Big-O is expected in any interview: $O(n^2)$ is worse than $O(n \log n)$. The questions that separate candidates reveal whether you understand what Big-O *doesn't* capture.
 
 ??? question "What does 'amortized O(1)' mean, and why does Python's list.append() qualify?"
 
-    Python's `list` resizes by doubling its backing array when full. Most appends are $O(1)$; occasional ones are $O(n)$ (copying all elements to the new array). Amortized analysis asks: what is the average cost across all operations? Total copy work across $n$ appends is $1 + 2 + 4 + \ldots + n = O(n)$. Spread over $n$ operations, that is $O(1)$ per append. The same logic applies to hash table rehashing — a single insert can be $O(n)$, but amortized across all inserts, it's $O(1)$. This is why these operations are documented as amortized $O(1)$, not just $O(1)$.
+    When a Python `list` runs out of room, CPython allocates a bigger backing array, about 12.5% larger than needed (`newsize + newsize/8` plus a small constant), and copies everything over. Most appends are $O(1)$; the occasional resize is $O(n)$. Amortized analysis asks for the average cost across all operations. Because each resize grows the array by a fixed *fraction* rather than a fixed amount, the sizes form a geometric series, and the total copy work across $n$ appends is a constant multiple of $n$ (about $8n$ element copies with CPython's growth rule, about $n$ for an array that doubles). Spread over $n$ operations, that's $O(1)$ per append. The same logic applies to hash table rehashing: a single insert can be $O(n)$, but amortized across all inserts, it's $O(1)$. Growing by a fixed amount (say, 100 slots) instead would make appends $O(n)$ amortized.
 
 ??? question "Why can an O(n) algorithm be slower than O(n log n) in practice?"
 
-    Big-O drops constants and says nothing about memory access patterns. A linked-list traversal ($O(n)$) with random memory jumps can be slower than an array sort ($O(n \log n)$) with cache-friendly sequential access, at production scale. Cache misses cost roughly 100x more than cache hits. Big-O describes asymptotic growth — not wall-clock time. At small $n$, constants dominate; at large $n$, cache behavior and memory layout often matter more than the notation suggests.
+    Big-O drops constants and says nothing about memory access patterns. A linked-list traversal ($O(n)$) with random memory jumps can be slower than an array sort ($O(n \log n)$) with cache-friendly sequential access, at production scale. A read from main memory costs on the order of 100 times a read from the L1 cache. Big-O describes asymptotic growth, not wall-clock time. At small $n$, constants dominate; at large $n$, cache behavior and memory layout often matter more than the notation suggests.
 
 ??? question "What does it mean for a problem to be NP-hard, and what should an engineer do when they recognize one?"
 
@@ -1225,11 +1233,11 @@ Big-O fluency is table stakes — every engineer knows $O(n^2)$ is worse than $O
         return result
     ```
 
-    ??? tip "Answer"
+    ??? tip "Solution"
 
         **$O(n^2)$**
 
-        The outer `for` loop runs $n$ times. Inside the loop, `item not in result` checks membership in a *list*. List membership is $O(n)$ in the worst case—Python has to scan the entire list to confirm absence.
+        The outer `for` loop runs $n$ times. Inside the loop, `item not in result` checks membership in a *list*. List membership is $O(n)$ in the worst case: Python has to scan the entire list to confirm absence.
 
         As `result` grows toward size $n$, each membership check gets slower. On average, you're scanning half of `result` per iteration. The total: n iterations × up to n checks each = $O(n^2)$.
 
@@ -1256,7 +1264,7 @@ Big-O fluency is table stakes — every engineer knows $O(n^2)$ is worse than $O
     # Example: [2, 7, 11, 15], target=9 → return [2, 7]
     ```
 
-    ??? tip "Answer"
+    ??? tip "Solution"
 
         **Optimal: $O(n)$ time, $O(n)$ space**
 
@@ -1275,25 +1283,25 @@ Big-O fluency is table stakes — every engineer knows $O(n^2)$ is worse than $O
 
         Compare the three approaches:
 
-        - Brute force (nested loops): $O(n^2)$ — check every pair
-        - Sort + two pointers: $O(n \log n)$ — sort first, then scan from both ends
-        - Hash table: $O(n)$ — this solution, one pass with $O(1)$ lookups
+        - Brute force (nested loops): $O(n^2)$, checking every pair
+        - Sort + two pointers: $O(n \log n)$, sorting first, then scanning from both ends
+        - Hash table: $O(n)$, this solution, one pass with $O(1)$ lookups
 
-        The hash table approach wins by trading $O(n)$ space for linear time — a classic example of the time/space trade-off in action.
+        The hash table approach wins by trading $O(n)$ space for linear time, a classic example of the time/space trade-off in action.
 
 ## Key Takeaways
 
 | Concept | What to Remember |
 |:--------|:-----------------|
-| $O(1)$ | Hash tables, array indexing — size of collection is irrelevant |
-| $O(\log n)$ | Halving the search space each step — needs sorted/tree data |
-| $O(n)$ | Single loop — proportional, often optimal for unsorted data |
-| $O(n \log n)$ | Every `.sort()` call — theoretical minimum for comparison sorts |
-| $O(n^2)$ | Nested loops over input — the thing to spot and eliminate |
-| $O(2^n)$ | Naive recursion without memoization — avoid; fix with dynamic programming |
+| $O(1)$ | Hash tables (on average), array indexing: size of collection is irrelevant |
+| $O(\log n)$ | Halving the search space each step; needs sorted or tree data |
+| $O(n)$ | Single loop: proportional, often optimal for unsorted data |
+| $O(n \log n)$ | Every `.sort()` call; the minimum for comparison sorts |
+| $O(n^2)$ | Nested loops over input: the thing to spot and eliminate |
+| $O(2^n)$ | Naive recursion without memoization; fix with dynamic programming |
 | **Drop constants** | $O(2n)$ → $O(n)$, $O(500)$ → $O(1)$ |
 | **Drop lower terms** | $O(n^2 + n)$ → $O(n^2)$ |
-| **Trade-offs** | Faster algorithms often use more memory — that's usually the right call |
+| **Trade-offs** | Faster algorithms often use more memory, and that's usually the right call |
 | **Indexes** | Database B-tree indexes turn $O(n)$ table scans into $O(\log n)$ lookups |
 
 ## What's Next
@@ -1312,7 +1320,7 @@ Understanding Big-O is the foundation. Next, explore how specific data structure
 - [Big-O Cheat Sheet](https://www.bigocheatsheet.com/) — Visual reference mapping common data structures and algorithms to their complexity classes
 - [Big O Notation — Wikipedia](https://en.wikipedia.org/wiki/Big_O_notation) — Mathematical foundations and formal definitions
 - [Bachmann-Landau Notation — Wikipedia](https://en.wikipedia.org/wiki/Bachmann%E2%80%93Landau_notation) — History and the full family of notations (Big-O, Big-Θ, Big-Ω)
-- [Timsort — Wikipedia](https://en.wikipedia.org/wiki/Timsort) — How Python's and JavaScript's `.sort()` actually works under the hood
+- [Timsort — Wikipedia](https://en.wikipedia.org/wiki/Timsort) — how Python's and V8's `.sort()` work under the hood
 
 ### Courses
 

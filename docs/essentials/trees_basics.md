@@ -1,15 +1,15 @@
 ---
 date: "2025-12-16 11:08"
 title: "Tree Data Structure Explained: Traversal, BSTs & Big O"
-description: Understand the CS theory behind trees — the data structure powering your file system, database indexes, DOM, compiler ASTs, and Git history.
+description: "The CS theory behind trees: the data structure behind file systems, JSON, the DOM, database indexes, and compiler syntax trees, plus BSTs and traversals."
 ---
 # Trees: The Data Structure Behind Your File System, JSON, and Database Indexes
 
 Your file system navigates to a deeply nested directory in milliseconds. Your database index finds a single row among millions in a handful of comparisons. Your syntax highlighter understands arbitrarily nested function calls. Behind all three is the same data structure: a **tree**.
 
-**This is the CS theory you've been using without knowing it.**
+**This is the CS theory behind tools most engineers use daily.**
 
-Trees are one of the most fundamental data structures in computer science — and one you interact with constantly as a working engineer. Understanding the formal theory behind them explains why so many tools in your stack are designed the way they are.
+Trees are one of the most fundamental data structures in computer science, and the formal theory explains why so many tools in a typical stack are designed the way they are. This page defines a tree, narrows it to binary trees and binary search trees (where the $O(\log n)$ comes from), connects them to production systems, and ends with the three ways to walk one.
 
 !!! info "Learning Objectives"
 
@@ -25,12 +25,13 @@ Trees are one of the most fundamental data structures in computer science — an
 
 Trees show up everywhere in production systems:
 
-- **Your file system** — every directory is a node, every subdirectory a child. The path `/home/user/documents/report.pdf` is a traversal from root to leaf
-- **JSON and XML** — hierarchical data is a tree. Every nested object is a subtree; every key-value pair is a leaf
-- **The DOM** — when a browser parses HTML, it builds a tree. `querySelectorAll` is a tree traversal
-- **Database indexes** — most database engines use B-trees (a generalization of binary trees) under the hood. This is why indexed queries are fast and full table scans are slow
-- **Your compiler** — when Python or Go parses your code, it builds an Abstract Syntax Tree (AST). Every function call, condition, and expression is a node
-- **Git** — every commit points to its parent, forming a directed tree. Branches are just named pointers into that tree
+- **File systems:** every directory is a node, every subdirectory a child. The path `/home/user/documents/report.pdf` is a walk from the root to a leaf (hard links and symlinks can bend the shape, but the directory hierarchy is a tree)
+- **JSON and XML:** hierarchical data is a tree. Every nested object is a subtree; every scalar value (string, number, boolean) is a leaf
+- **The DOM (Document Object Model):** when a browser parses HTML, it builds a tree. `querySelectorAll` is a tree traversal
+- **Database indexes:** B-trees, multi-way balanced search trees, are the default index type in PostgreSQL ([`CREATE INDEX` builds one unless told otherwise](https://www.postgresql.org/docs/current/indexes-types.html)), MySQL's InnoDB, and SQLite. This is why indexed queries are fast and full table scans are slow
+- **Compilers and interpreters:** when Python or Go parses source code, it builds an abstract syntax tree (AST). Every function call, condition, and expression is a node
+
+One near-miss is worth knowing: Git history is *not* a tree. A merge commit has two parents, which breaks the one-parent rule below, so history is a directed acyclic graph (DAG). The files inside a single commit, though, *are* stored as a tree.
 
 ## What is a Tree?
 
@@ -61,7 +62,7 @@ A tree is a hierarchical data structure where each **node** has:
 
 A **binary tree** is a tree where each node has **at most two children**, called **left** and **right**.
 
-This constraint — at most two children — turns out to be surprisingly powerful. Here's why: at each level of a binary tree, the maximum number of nodes **doubles**.
+That constraint turns out to be surprisingly powerful, because at each level of a binary tree the maximum number of nodes **doubles**:
 
 | Level | Max Nodes | Cumulative Total |
 |:------|:----------|:-----------------|
@@ -80,7 +81,7 @@ A binary tree is either:
 1. **Empty** (no nodes), or
 2. A **root node** with a left subtree and right subtree, each of which is itself a binary tree
 
-This recursive definition mirrors how binary tree algorithms work — operations on trees almost always recursively operate on subtrees.
+This recursive definition mirrors how binary tree algorithms work: operations on trees almost always operate recursively on subtrees (see [Recursion](recursion.md)).
 
 ### Implementing a Tree Node
 
@@ -127,7 +128,7 @@ The formal definition maps directly to code. A node holds a value and optional r
     root.right = new TreeNode(70);
     ```
 
-    1. JavaScript uses `null` for absent children — no optional type annotation needed
+    1. JavaScript uses `null` for absent children, with no type annotation needed
 
 === ":material-language-go: Go"
 
@@ -146,7 +147,7 @@ The formal definition maps directly to code. A node holds a value and optional r
     root.Right = &TreeNode{Value: 70}
     ```
 
-    1. Go pointers (`*TreeNode`) are `nil` by default — no explicit initialization needed
+    1. Go pointers (`*TreeNode`) are `nil` by default, so no explicit initialization is needed
 
 === ":material-language-rust: Rust"
 
@@ -168,7 +169,7 @@ The formal definition maps directly to code. A node holds a value and optional r
     };
     ```
 
-    1. `Box<TreeNode>` heap-allocates the child — required because Rust needs to know struct size at compile time; a recursive struct without `Box` would be infinite in size
+    1. `Box<TreeNode>` heap-allocates the child. Rust needs to know a struct's size at compile time, and a struct that contained itself directly would be infinitely large
 
 === ":material-language-java: Java"
 
@@ -193,7 +194,7 @@ The formal definition maps directly to code. A node holds a value and optional r
     root.right = new TreeNode(70);
     ```
 
-    1. Java reference types default to `null` — no special optional type needed for tree nodes
+    1. Java reference fields default to `null`, so no special optional type is needed for tree nodes
 
 === ":material-language-cpp: C++"
 
@@ -216,13 +217,13 @@ The formal definition maps directly to code. A node holds a value and optional r
     root->right = std::make_unique<TreeNode>(70);
     ```
 
-    1. `unique_ptr` gives automatic memory management — the node owns its children and frees them when destroyed; no manual `delete` needed
+    1. `unique_ptr` gives automatic memory management: the node owns its children and frees them when destroyed, with no manual `delete`
 
 Notice the pattern across all six languages: a node holds a value and two nullable references to other nodes of the same type. That self-referential structure directly encodes the recursive definition above.
 
 ## Binary Search Trees
 
-A **binary search tree** (BST) adds one constraint to a binary tree:
+A **binary search tree** (BST) adds one ordering rule to a binary tree, at every node:
 
 - The **left subtree** contains only values **less than** the node
 - The **right subtree** contains only values **greater than** the node
@@ -238,41 +239,45 @@ This structure enables **logarithmic search time**. To find 40:
 2. At 30 → 40 > 30, go right
 3. Found 40 ✓
 
-Only 3 comparisons to find a value in a 7-node tree. For a balanced BST with 1,000,000 nodes, you need at most **20 comparisons** — because \(\log_2(1{,}000{,}000) \approx 20\). Double the data to 2 million? You need 21 comparisons. This is $O(\log n)$ in action.
+Only 3 comparisons to find a value in a 7-node tree. For a balanced BST with 1,000,000 nodes, you need at most **20 comparisons**, because \(\log_2(1{,}000{,}000) \approx 20\). Double the data to 2 million? You need 21 comparisons. This is $O(\log n)$ in action.
 
-This is exactly what [Big-O Notation](big_o_notation.md) is describing when it talks about $O(\log n)$ algorithms.
+This is exactly what [Big-O Notation](big_o_notation.md) is describing when it talks about $O(\log n)$ algorithms. The guarantee depends on balance: insert already-sorted values into a plain BST and every node goes to the right, producing a chain with $O(n)$ search. Self-balancing variants (red-black trees, AVL trees) and B-trees exist to prevent exactly that.
 
 ## Why This Matters for Production Code
+
+Four production systems lean on trees directly:
 
 === ":material-database: Database Indexes"
 
     When you add an index to a database column, the database engine builds a tree structure over that column's values. Queries that filter on that column traverse the tree instead of scanning every row.
 
-    That's why `SELECT * FROM users WHERE id = 42` on an indexed column is nearly instant even with 10 million rows — it's $O(\log n)$ tree traversal, not $O(n)$ sequential scan. The `EXPLAIN` output your DBA keeps asking you to check will tell you whether a query is using an index (tree) or doing a full scan (linear).
+    That's why `SELECT * FROM users WHERE id = 42` on an indexed column is nearly instant even with 10 million rows: it's an $O(\log n)$ tree traversal, not an $O(n)$ sequential scan. A B-tree node holds hundreds of keys rather than two, so a 10-million-row index is only three or four levels deep, and each level is one page read. `EXPLAIN` shows whether a query uses an index (tree) or does a full scan (linear).
 
 === ":material-code-json: Parsing Hierarchical Data"
 
     Every time you call `json.loads()` or `JSON.parse()`, the parser builds a tree in memory. The nested structure of JSON maps directly to tree nodes — objects and arrays are interior nodes, strings and numbers are leaves.
 
-    When you write `data['user']['address']['city']`, you're traversing that tree. Deep nesting isn't just a style concern — it's a traversal depth concern.
+    When you write `data['user']['address']['city']`, you're traversing that tree. Deep nesting is a traversal-depth concern as well as a style concern: Python's `json` module, for example, raises `RecursionError` on input nested deeper than the recursion limit.
 
 === ":material-file-tree: File System Operations"
 
-    Recursive directory operations — `find`, `os.walk()`, `glob` — are tree traversals. Understanding tree depth and branching factor helps you predict performance. A deeply nested directory structure with thousands of files isn't just untidy; it has measurable traversal costs.
+    Recursive directory operations (`find`, `os.walk()`, `glob`) are tree traversals. Understanding tree depth and branching factor helps you predict performance. A deeply nested directory structure with thousands of files isn't just untidy; it has measurable traversal costs.
 
 === ":material-code-braces: Compilers and Syntax"
 
-    Your language runtime parses your source code into an AST before executing it. Every `if` statement, function call, and expression becomes a tree node. This is why syntax errors mention line and column numbers — the parser knows exactly where in the tree construction it failed.
+    A language runtime parses source code into an AST before executing it. Every `if` statement, function call, and expression becomes a tree node. Syntax errors can name a line and column because the parser tracks each token's position, and knows which token it was trying to fit into the tree when construction failed.
 
     See **[How Parsers Work](../efficiency/how_parsers_work.md)** for the full story.
 
 ## Real-World Applications
 
+The same shape turns up well beyond databases:
+
 === "File Systems"
 
     Directory hierarchies are trees:
 
-    ```
+    ```text
     /
     ├── home/
     │   ├── user/
@@ -301,7 +306,7 @@ This is exactly what [Big-O Notation](big_o_notation.md) is describing when it t
 
 === "Compression"
 
-    Huffman encoding builds a binary tree where frequent characters get shorter paths (fewer bits) and rare characters get longer paths. This is how ZIP and JPEG achieve compression — common patterns travel fewer tree edges.
+    Huffman coding builds a binary tree where frequent symbols get shorter paths (fewer bits) and rare symbols get longer ones. It's one stage of the DEFLATE compression in ZIP and gzip, and the entropy-coding stage of baseline JPEG: common symbols travel fewer tree edges.
 
 ??? tip "The 20 Questions Insight"
 
@@ -309,7 +314,7 @@ This is exactly what [Big-O Notation](big_o_notation.md) is describing when it t
 
 ## Tree Traversals
 
-Trees don't have a natural "next element" order like arrays do — you choose a traversal strategy. The three classic depth-first traversal orders differ only in when you visit the current node relative to its subtrees.
+Trees don't have a natural "next element" order like arrays do, so you choose a traversal strategy. The three classic depth-first traversal orders differ only in when you visit the current node relative to its subtrees.
 
 Given this tree:
 
@@ -324,7 +329,7 @@ Given this tree:
 | **In-order** | left → root → right | 1, 2, 3, 4, 5, 6, 7 | Extract sorted data from a BST |
 | **Post-order** | left → right → root | 1, 3, 2, 5, 7, 6, 4 | Evaluate expressions; compute directory sizes |
 
-In-order is the one to burn into memory: on a BST it always produces sorted output — the direct consequence of the left-less-than-right invariant.
+In-order is the one to burn into memory: on a BST it always produces sorted output, the direct consequence of the left-less-than-right invariant.
 
 === ":material-language-python: Python"
 
@@ -562,15 +567,15 @@ Trees are one of the most common interview topics — both as explicit problems 
 
 ??? question "What's the difference between BFS and DFS on a tree?"
 
-    BFS uses a queue, explores level by level, and finds the shortest path in unweighted graphs. DFS uses recursion (or an explicit stack) and explores depth-first. In-order, pre-order, and post-order traversals are all DFS variants.
+    Breadth-first search (BFS) uses a queue, explores level by level, and finds the shortest path in unweighted graphs. Depth-first search (DFS) uses recursion (or an explicit stack) and goes as deep as possible before backtracking. In-order, pre-order, and post-order traversals are all DFS variants.
 
 ??? question "What are the time complexities for BST operations?"
 
     Search, insert, and delete are all $O(\log n)$ on a balanced BST, $O(n)$ worst case on a degenerate tree (e.g., inserting sorted data into a plain BST produces a linked list). Database B-trees maintain balance by construction; plain BSTs don't.
 
-??? question "Find the lowest common ancestor of two nodes"
+??? question "Find the lowest common ancestor of two nodes in a BST"
 
-    A classic recursive problem: if both nodes are in the left subtree, recurse left; if both are in the right, recurse right; otherwise the current node is the LCA.
+    A classic recursive problem, and the BST ordering makes it short: if both values are smaller than the current node, recurse left; if both are larger, recurse right; otherwise the current node is the lowest common ancestor (LCA). In a plain binary tree there's no ordering to steer by, so you search both subtrees and return the node where the two targets are found on different sides.
 
 ??? question "Validate that a binary tree is a valid BST"
 
@@ -582,7 +587,7 @@ Trees are one of the most common interview topics — both as explicit problems 
 
     Given this binary search tree, trace the path to find the value 35:
 
-    ```
+    ```text
            50
           /  \
         30    70
@@ -624,7 +629,7 @@ Trees are one of the most common interview topics — both as explicit problems 
         - \(2^8 = 256\) (too small)
         - \(2^9 = 512\) ✓
 
-        **Minimum depth:** 9. With 9 yes/no decision points, you can distinguish among 512 categories — enough to cover all 500.
+        **Minimum depth:** 9. With 9 yes/no decision points, you can distinguish among 512 categories, enough to cover all 500.
 
 ??? question "Practice Problem 3: Identify the Tree"
 
@@ -635,25 +640,29 @@ Trees are one of the most common interview topics — both as explicit problems 
     3. Python's `os.walk('/var/log')` returning all log files
     4. A compiler reporting "SyntaxError at line 14, column 7"
 
-    ??? tip "Answers"
+    ??? tip "Solution"
 
-        1. **B-tree index** — the database traverses a balanced tree structure over `price` values, visiting only nodes where price < 50. $O(\log n)$ instead of $O(n)$.
-        2. **DOM tree traversal** — the browser searches the HTML tree rooted at `#nav`, collecting all `<a>` nodes. Depth-first search.
-        3. **File system tree traversal** — `os.walk` performs depth-first traversal of the directory tree, yielding each directory and its contents.
-        4. **AST construction failure** — the parser was building the abstract syntax tree when it encountered an unexpected token. The line/column pinpoints where in the source the tree construction broke down.
+        1. **B-tree index:** the database descends the balanced tree to the first `price` below 50, then reads the matching entries in order. That's $O(\log n + k)$ for $k$ matching rows, instead of $O(n)$ for scanning the table.
+        2. **DOM tree traversal:** the browser searches the HTML tree rooted at `#nav`, collecting all `<a>` nodes in document order, a depth-first search.
+        3. **File system tree traversal:** `os.walk` performs a depth-first traversal of the directory tree, yielding each directory and its contents.
+        4. **AST construction failure:** the parser was building the abstract syntax tree when it encountered an unexpected token. The line/column pinpoints where in the source the tree construction broke down.
 
 ## Key Takeaways
 
 | Concept | What It Means for Your Code |
 |:--------|:----------------------------|
-| **Tree** | Hierarchical structure — JSON, DOM, file systems, ASTs |
+| **Tree** | Hierarchical structure: JSON, DOM, file systems, ASTs |
 | **Binary tree** | Each node has ≤ 2 children; depth $n$ holds $2^n$ leaf values |
 | **Binary search tree** | Left < parent < right; enables $O(\log n)$ search |
 | **$O(\log n)$** | Doubling the data adds only one more step |
-| **Database index** | A tree over a column — why indexed queries don't scan every row |
+| **Database index** | A B-tree over a column: why indexed queries don't scan every row |
 | **AST** | How your compiler understands code structure |
 | **In-order traversal** | Visits left → root → right; always yields sorted output on a BST |
 | **Pre/Post-order** | Pre-order: parents before children (serialization). Post-order: children before parent (evaluation) |
+
+## What's Next
+
+- **[How Parsers Work](../efficiency/how_parsers_work.md)** — how a parser builds the abstract syntax tree from source text, and why the grammar decides the tree's shape.
 
 ## Further Reading
 
@@ -670,4 +679,4 @@ Trees are one of the most common interview topics — both as explicit problems 
 
 ---
 
-Trees are the data structure that bridges two of the most important properties in computing: hierarchical organization and fast search. Every time you query an indexed column, parse a JSON document, or navigate a file path, a tree is doing the work. Knowing the formal theory behind them makes the performance characteristics of those operations predictable — and that predictability is what separates engineers who can reason about their systems from engineers who can only observe them.
+Trees are the data structure that bridges two of the most important properties in computing: hierarchical organization and fast search. Every time you query an indexed column, parse a JSON document, or navigate a file path, a tree is doing the work. Knowing the formal theory behind them makes the performance characteristics of those operations predictable, which turns observing a system into reasoning about it.

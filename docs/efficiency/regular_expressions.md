@@ -33,11 +33,11 @@ description: How regex engines compile patterns to automata, why backtracking ca
     </div>
 <!-- PATHWAY_ROADMAP:END -->
 
-You already write regex. You know `\d+` matches digits and `.*` matches everything. But when a colleague asks "why did that regex take down the server?" or "why can't I match balanced parentheses with regex?" — the answer isn't in any syntax guide.
+Regex syntax is everyday knowledge: `\d+` matches digits and `.*` matches anything. Two questions it can't answer are "why did that regex take down the server?" and "why can't a regex match balanced parentheses?" No syntax guide answers either.
 
 **This is the theory behind the tool.**
 
-Understanding how regex engines work explains ReDoS, why some engines are faster than others, why backreferences are controversial, and why your regex-based HTML parser is formally broken. This article assumes you know regex syntax — if you need a refresher, start with [Regular Expressions](../essentials/regular_expressions.md).
+How regex engines work explains regular expression denial of service (ReDoS), why some engines are faster than others, why backreferences are controversial, and why a regex-based HTML parser is formally broken. This page follows a pattern from compilation to automaton, compares the two engine architectures, shows where backtracking explodes, and ends at the hard boundary where a parser takes over. It assumes regex syntax; for a refresher, start with [Regular Expressions](../essentials/regular_expressions.md).
 
 !!! info "Learning Objectives"
 
@@ -53,33 +53,35 @@ Understanding how regex engines work explains ReDoS, why some engines are faster
 
 These are the situations where the formal model matters:
 
-- **ReDoS CVEs** — Vulnerability reports like Cloudflare's 2019 outage trace back to the backtracking model described here; the root cause is always a mathematical property of the pattern, not a code bug
-- **`re2` vs `re`** — Google's `re2` library guarantees $O(n)$ matching by using a DFA engine; Python's `re` module uses backtracking and can be exponential on adversarial input
-- **Regex101's "explain" mode** — The NFA diagram it generates is literally what your engine compiles your pattern into
-- **"You can't parse HTML with regex"** — This isn't snobbery; it's a formal result about what regular languages can and cannot express
-- **Database regex performance** — PostgreSQL's `~` operator and MySQL's `REGEXP` have different performance characteristics based on their underlying engine architectures
+- **ReDoS advisories and outages:** vulnerability reports filed under CWE-1333 (inefficient regular expression complexity), and incidents like Cloudflare's 2019 outage, trace back to the backtracking model described here: the pattern's structure, combined with the engine's strategy, makes matching time explode
+- **RE2 vs `re`:** Google's RE2 library guarantees matching in time linear in the input by running the pattern as an automaton; Python's `re` module uses backtracking and can be exponential on adversarial input
+- **regex101's debugger:** for backtracking flavors, it counts and replays every step the engine takes, which makes catastrophic backtracking visible
+- **"You can't parse HTML with regex":** a formal result about what regular languages can and cannot express
+- **Database regex performance:** PostgreSQL's `~` operator and MySQL's `REGEXP` (ICU since MySQL 8.0) run on different engines with different performance characteristics
 
 ## Why This Matters for Production Code
 
+Three production consequences follow from the formal model:
+
 === ":material-alert: The ReDoS Mechanism"
 
-    In July 2019, a regex in Cloudflare's WAF firewall ruleset caused CPU usage to spike to 100% across their entire network for 27 minutes. A minor pattern update introduced catastrophic backtracking — exponential runtime against certain inputs.
+    In July 2019, a new rule in Cloudflare's web application firewall (WAF) contained a regex that drove CPU usage to 100% on machines across its network, and traffic dropped for 27 minutes. The pattern (containing `.*(?:.*=.*)`) backtracked excessively: its runtime grew polynomially with input length, which at Cloudflare's traffic was enough.
 
-    This was not a bug in the code. It was a mathematical property of the pattern interacting with the backtracking engine. The same mechanism has caused multiple Stack Overflow outages and is tracked as a vulnerability class (CWE-1333).
+    The code running the regex had no bug; the cost came from the pattern's structure interacting with the backtracking engine. The same mechanism caused [Stack Overflow's 2016 outage](https://stackstatus.tumblr.com/post/147710624694/outage-postmortem-july-20-2016) and is tracked as a vulnerability class (CWE-1333).
 
 === ":material-speedometer: Engine Choice Has Consequences"
 
-    When you install `google-re2` in Python or reach for Rust's `regex` crate, you're trading away backtracking features for guaranteed $O(n)$ performance. That trade-off only makes sense if you understand what the backtracking engine is doing — and when it becomes dangerous.
+    Installing `google-re2` in Python or reaching for Rust's `regex` crate trades away backtracking features for a linear-time guarantee. That trade-off only makes sense with a picture of what the backtracking engine is doing, and when it becomes dangerous.
 
-    High-traffic input validation (URL routing, request filtering, log parsing) benefits from DFA engines. Complex extraction with backreferences requires NFA/backtracking engines. Knowing the difference helps you pick the right tool.
+    High-traffic input validation (URL routing, request filtering, log parsing) benefits from automaton engines. Extraction that needs backreferences or lookaround requires a backtracking engine.
 
 === ":material-code-not-equal-variant: The Hard Limits Are Real"
 
-    Balanced parentheses, matching XML tags at arbitrary nesting depth, validating that a string has equal numbers of `a`s and `b`s — none of these are regular languages. No regex, no matter how clever, can correctly handle them for all possible inputs. Understanding why tells you when to stop reaching for regex and start reaching for a parser.
+    Balanced parentheses, matching XML tags at arbitrary nesting depth, a string with equal numbers of `a`s and `b`s: none of these are regular languages. No regular expression can handle them correctly for all inputs, and knowing why says when to stop reaching for regex and start reaching for a parser.
 
 ## From Pattern to Automaton
 
-When you call `re.compile(r'\d+')`, your regex engine doesn't interpret the pattern character by character at match time. It *compiles* the pattern to a state machine first.
+`re.compile(r'\d+')` doesn't make the engine interpret the pattern character by character at match time. It *compiles* the pattern to an internal program first, and in the automaton view that program is a state machine.
 
 The compilation pipeline:
 
@@ -87,15 +89,15 @@ The compilation pipeline:
 |:------|:----------|:-------|
 | 1 | Parse the regex | Syntax tree |
 | 2 | Thompson's construction | NFA |
-| 3 | Subset construction *(optional)* | DFA |
+| 3 | Subset construction *(optional, often lazy)* | DFA |
 | 4 | Execute against input | Match / No match |
 
-**Thompson's construction** converts a regex to an NFA systematically — each regex operator maps to a small NFA fragment that gets composed into a larger machine:
+**Thompson's construction** (Ken Thompson, 1968) converts a regex to an NFA systematically: each regex operator maps to a small NFA fragment, and the fragments compose into a larger machine:
 
 | Regex | NFA structure |
 |:------|:-------------|
 | `a` | Two states, one transition labeled `a` |
-| `a\|b` | Split state with two paths, both joining at end |
+| <code>a&#124;b</code> | Split state with two paths, both joining at end |
 | `ab` | Chain: state for `a` → state for `b` |
 | `a*` | Loop: `a` transition back to same state, epsilon path to exit |
 
@@ -110,41 +112,41 @@ The regex `ab*c` compiles to this automaton:
 - S1 → S1 on `b` (loop: zero or more `b`s)
 - S1 → S2 on `c` (exit loop, accept)
 
-Complex patterns are built by composing these fragments. Every regex you've ever written has an equivalent state machine — regex101's "explain" diagram visualizes exactly this.
+Complex patterns are built by composing these fragments. Every regular expression in the formal sense has an equivalent state machine; the features that don't (backreferences) are the subject of a later section.
 
 ## Two Engine Architectures
 
-You already know [how DFAs and NFAs differ](finite_state_machines.md#deterministic-vs-non-deterministic). Real regex engines implement one model or the other, and the choice has concrete consequences for every regex you run in production.
+[DFAs and NFAs differ](finite_state_machines.md#deterministic-vs-non-deterministic) in whether the machine has one possible next state or several. Real regex engines run the automaton in one of two ways, and the choice has concrete consequences for every regex in production.
 
 ### DFA Engines
 
-DFA engines convert the NFA to a deterministic automaton before execution. At match time, they make exactly one state transition per input character — guaranteed $O(n)$ time regardless of the pattern.
+DFA engines never backtrack. They either convert the NFA to a DFA (often lazily, building DFA states only as the input reaches them) or simulate the NFA by tracking the whole *set* of states it could be in. Either way, each input character is processed once: time is linear in the input, $O(m \cdot n)$ at worst for a pattern of size $m$ and input of length $n$, whatever the pattern. Strictly these are *automaton* engines, since several use NFA simulation, but "DFA engine" is the common name.
 
-**Common DFA engines:** Google's `re2`, GNU `grep` (basic patterns), Rust's `regex` crate, `awk`, Go's `regexp` package
+**Common DFA engines:** Google's RE2, Rust's `regex` crate, Go's `regexp` package, and GNU `grep` for patterns without backreferences (it falls back to backtracking when a pattern uses them)
 
 | Property | Value |
 |:---------|:------|
-| Time complexity | $O(n)$ always |
+| Time complexity | Linear in the input, always |
 | ReDoS vulnerable | No |
 | Backreferences (`\1`) | Not supported |
-| Variable-length lookbehind | Not supported |
+| Lookahead and lookbehind | Not supported |
 
 ### NFA/Backtracking Engines
 
-NFA engines simulate the automaton using backtracking. When the engine reaches a choice point — `a|b`, or a quantifier like `a+` — it tries one path. If that path fails, it backtracks and tries the next.
+Backtracking engines explore the NFA one path at a time. When the engine reaches a choice point (<code>a&#124;b</code>, or a quantifier like `a+`), it tries one path; if that path fails, it backs up and tries the next.
 
 **Common NFA/backtracking engines:** Python's `re`, JavaScript, Java, PHP (`preg_*`), Ruby, Perl, most "standard" regex engines
 
 | Property | Value |
 |:---------|:------|
-| Time complexity | $O(n)$ typical, $O(2^n)$ worst case |
+| Time complexity | Usually linear in practice, exponential in the worst case |
 | ReDoS vulnerable | Yes |
 | Backreferences (`\1`) | Supported |
 | Complex lookahead/lookbehind | Supported |
 
 ### Choosing an Engine in Practice
 
-The engine is a library choice, not a language choice. Here's what each major language provides by default — and how to opt into DFA-based matching when it matters:
+The engine is a library choice, not a language choice. Here's what each major language provides by default, and how to opt into linear-time matching when it matters:
 
 === ":material-language-python: Python"
 
@@ -182,7 +184,7 @@ The engine is a library choice, not a language choice. Here's what each major la
     import "regexp"
 
     func main() {
-        // Go's regexp package uses a DFA engine by design — O(n) guaranteed
+        // Go's regexp package is RE2-style by design: linear time guaranteed
         pattern := regexp.MustCompile(`\w+`)
         match := pattern.FindString("hello world")
         _ = match
@@ -196,14 +198,14 @@ The engine is a library choice, not a language choice. Here's what each major la
 
     ```rust title="DFA vs NFA Engine in Rust" linenums="1"
     use regex::Regex;            // Default: DFA-based, O(n) guaranteed
-    // use fancy_regex::Regex;   // Alternative: NFA, supports backreferences
+    // use fancy_regex::Regex;   // Alternative: backtracking, supports backreferences
 
     fn main() {
-        // DFA engine — safe for high-volume or user-controlled input
+        // Linear-time engine: safe for high-volume or user-controlled input
         let dfa = Regex::new(r"\w+").unwrap();
         let found = dfa.find("hello world");
 
-        // For backreferences, use fancy-regex (NFA engine)
+        // For backreferences, use fancy-regex (adds backtracking)
         // let nfa = fancy_regex::Regex::new(r"(\w+) \1").unwrap();
     }
     ```
@@ -245,29 +247,29 @@ The engine is a library choice, not a language choice. Here's what each major la
 
 ## Backreferences Break the Model
 
-Here is a result that surprises most working engineers: **backreferences make regex non-regular.**
+A result that surprises many engineers: **backreferences make regex non-regular.**
 
-Consider the pattern `(\w+) \1` — any word followed by a space and the same word. This matches "the the" and "error error" but not "the cat". The language it describes — "a word, a space, the same word" — cannot be recognized by any finite automaton.
+Consider the pattern `(\w+) \1`: any word followed by a space and the same word. It matches "the the" and "error error" but not "the cat". The language it describes ("a word, a space, the same word") cannot be recognized by any finite automaton.
 
-Why? To evaluate `\1`, the engine must remember the exact text captured by Group 1. That text could be any length. An FSM has no memory beyond its current state — it can track which state it's in, but not what characters it previously matched. Backreferences require unbounded memory, which puts them outside the class of regular languages entirely.
+Why? To evaluate `\1`, the engine must remember the exact text captured by Group 1. That text could be any length. A finite state machine (FSM) has no memory beyond its current state: it can track which state it's in, but not what characters it previously matched. Backreferences require unbounded memory, which puts them outside the class of regular languages entirely.
 
 This has practical implications:
 
-- **DFA engines don't support `\1`** — supporting it would require abandoning the DFA architecture
-- **Backtracking engines support `\1`** but can be slow when patterns combine backreferences with quantifiers
-- When you write `(\w+)\s+\1`, you're using a feature that technically makes your "regex" more than a regular expression
+- **DFA engines don't support `\1`:** supporting it would mean abandoning the linear-time architecture
+- **Backtracking engines support `\1`,** but can be slow when patterns combine backreferences with quantifiers (in general, matching with backreferences is NP-hard)
+- A pattern like `(\w+)\s+\1` uses a feature that makes the "regex" more than a regular expression
 
 The same argument applies to any backreference: `\2`, `\3`, and named captures all step outside the formal regular language model.
 
 ## Why Backtracking Blows Up
 
-Now the consequence: because backtracking NFA engines support backreferences and other advanced features, they expose you to exponential blowup on adversarial input.
+Backtracking is the strategy that makes backreferences and lookaround possible, and it's also what exposes a pattern to exponential blowup on adversarial input.
 
-The pattern `(a+)+b` against `aaaaaaaaac` (many a's, ending in something that's not `b`):
+The classic case is the pattern `(a+)+b` against `aaaaaaaaac` (many a's, ending in something that's not `b`):
 
 The outer `+` can match 1, 2, 3, ... times. Each time, the inner `a+` can consume 1, 2, ... remaining a's. When the overall match fails on `c`, the engine backtracks through every possible way to partition the a's among the outer repetitions.
 
-For $n$ a's, there are $2^{n-1}$ partitions to try:
+For $n$ a's, there are $2^{n-1}$ partitions to try (from the first starting position alone):
 
 | Input | Backtracks attempted |
 |:------|:---------------------|
@@ -277,46 +279,48 @@ For $n$ a's, there are $2^{n-1}$ partitions to try:
 | 30 a's + `c` | ~500 million |
 | 40 a's + `c` | ~500 billion |
 
-A request with 40 adversarial characters can pin a server thread indefinitely.
+A request with 40 adversarial characters can pin a server thread for hours. (Measured with Python's `re`, each extra `a` roughly doubles the time.)
 
 **Why the fix works:**
 
-```
+```text
 (a+)+b    →    a+b
 ```
 
-With a single `a+`, there's exactly one way to match the a's. The engine reaches `c`, sees the `b` doesn't match, and fails immediately — no choice points to revisit.
+With a single `a+`, there's only one way to match the a's. The engine reaches `c`, sees the `b` doesn't match, and gives up on that starting position without any partitions to revisit.
 
-**The general rule:** nested quantifiers on the same character class create exponential choice points. Flatten them. A linear regex always performs linearly.
+**The general rule:** nested quantifiers over the same characters, and alternatives that can match the same text (<code>(a&#124;aa)+</code>), create exponentially many ways to match. Flatten them. Overlapping quantifiers that aren't nested, like `.*=.*`, cost polynomial time rather than exponential, which is still enough to cause an outage at scale.
 
 ## Lookahead and Lookbehind
 
-Lookahead (`(?=...)`) and lookbehind (`(?<=...)`) are **zero-width assertions** — they check a condition at the current position without consuming input characters.
+Lookahead (`(?=...)`) and lookbehind (`(?<=...)`) are **zero-width assertions**: they check a condition at the current position without consuming input characters.
 
-Unlike backreferences, these don't require unbounded memory in most implementations. The lookahead pattern itself is finite. But they do require the engine to "branch" at the assertion point and explore, which is why their support varies:
+Unlike backreferences, lookaround doesn't take a pattern outside the regular languages in theory (regular languages are closed under the operations involved). In practice it requires the engine to run a second match at the assertion point, which doesn't fit the single-pass, linear-time design, so support splits along engine lines:
 
-| Feature | DFA engines | NFA engines |
+| Feature | DFA engines (RE2, Go, Rust `regex`) | Backtracking engines |
 |:--------|:------------|:------------|
-| Positive lookahead `(?=...)` | Limited | Supported |
-| Negative lookahead `(?!...)` | Limited | Supported |
-| Fixed-length lookbehind `(?<=abc)` | Limited | Supported |
-| Variable-length lookbehind `(?<=\w+)` | Not supported | Python only (most don't) |
+| Positive lookahead `(?=...)` | Not supported | Supported |
+| Negative lookahead `(?!...)` | Not supported | Supported |
+| Fixed-length lookbehind `(?<=abc)` | Not supported | Supported |
+| Variable-length lookbehind `(?<=\w+)` | Not supported | Engine-specific |
 
-JavaScript and Java require fixed-length lookbehind. Python's `re` module uniquely supports variable-length lookbehind — most other NFA engines don't.
+Variable-length lookbehind varies most. JavaScript (since ES2018) and .NET allow any lookbehind; Java allows one with a bounded maximum length; Python's built-in `re` requires every lookbehind to be fixed-width (even `(?<=ab|c)` is rejected: "look-behind requires fixed-width pattern"), while the third-party [`regex`](https://pypi.org/project/regex/) module allows variable width.
 
 ## The Practical Boundary
 
+The choice of tool follows from what the pattern needs:
+
 | What you need to match | Right tool |
 |:-----------------------|:-----------|
-| Fixed patterns, no captures | DFA engine (`re2`, Rust `regex`) |
-| Capture groups, substitution | NFA engine (Python `re`, JS, Java) |
-| Backreferences (`\1`) | NFA engine only |
+| Patterns on untrusted or high-volume input | DFA engine (RE2, Rust `regex`, Go `regexp`) |
+| Capture groups, substitution | Either: RE2, Go, and Rust support both |
+| Backreferences (`\1`), lookaround | Backtracking engine only |
 | Balanced parentheses | Parser — regex cannot do this |
 | Nested structures (HTML, XML) | Parser — regex cannot do this |
 | Equal counts (`aⁿbⁿ`) | Parser — regex cannot do this |
 | Programming language syntax | Parser — regex cannot do this |
 
-The [FSM article](finite_state_machines.md#what-fsms-cannot-do) covers why FSMs — and therefore regex — cannot handle nested or counting problems. When you hit that boundary, the tool you reach for is a [parser](how_parsers_work.md).
+The [FSM article](finite_state_machines.md#what-fsms-cannot-do) covers why FSMs, and therefore regular expressions, cannot handle nested or counting problems. When you hit that boundary, the tool you reach for is a [parser](how_parsers_work.md).
 
 ## Technical Interview Context
 
@@ -324,31 +328,31 @@ The formal model of regex engines is relevant in security-focused interviews and
 
 ??? question "What is ReDoS and how do you prevent it?"
 
-    Regex Denial of Service exploits catastrophic backtracking in NFA/backtracking engines. Patterns with nested quantifiers on the same character class (like `(a+)+`) create exponential backtracking on adversarial input. Prevention: flatten nested quantifiers, switch to a DFA engine (`re2`, Rust's `regex` crate), or add input length limits.
+    Regular expression denial of service exploits catastrophic backtracking in backtracking engines. Nested quantifiers over the same characters (like `(a+)+`) create exponential backtracking on adversarial input. Prevention: flatten nested quantifiers, switch to a linear-time engine (RE2, Rust's `regex` crate), cap input length, and, where the engine offers it, set a match timeout (.NET, and Java via an interruptible input wrapper).
 
 ??? question "Why is `re2` safer than Python's `re`?"
 
-    `re2` uses a DFA engine with guaranteed $O(n)$ matching regardless of the pattern. Python's `re` uses backtracking and can exhibit exponential runtime on crafted input, making it exploitable if the pattern accepts user-controlled input.
+    RE2 runs patterns as automata, with matching time linear in the input regardless of the pattern. Python's `re` uses backtracking and can exhibit exponential runtime on crafted input, making it exploitable if the pattern accepts user-controlled input.
 
 ??? question "What's the difference between an NFA and a DFA?"
 
-    Both are finite automata, but an NFA can be in multiple states simultaneously; a DFA has exactly one state at each step. DFAs are faster to execute but cannot support backreferences. NFA engines support `\1`-style backreferences; DFA engines structurally cannot.
+    Both are finite automata, and they recognize exactly the same languages. An NFA can be in several states at once; a DFA has exactly one state at each step, which makes it fast to run but can make it exponentially larger. Neither can express backreferences: engines that support `\1` do so by backtracking, which steps outside the automaton model, not because NFAs are more powerful.
 
 ??? question "Can regex match balanced parentheses?"
 
-    No. Balanced parentheses require counting to arbitrary depth, which requires unbounded memory. Finite automata have no memory beyond their current state — this problem is formally outside the regular language class and requires a parser.
+    Not with a regular expression in the formal sense. Balanced parentheses require counting to arbitrary depth, which requires unbounded memory, and finite automata have no memory beyond their current state, so the problem is outside the regular languages and calls for a parser. (PCRE's recursive patterns can match it, which shows they've stopped being regular expressions.)
 
 ## Practice Problems
 
 ??? question "Practice Problem 1: Engine Selection"
 
-    You're building an API gateway that validates incoming URLs against a whitelist pattern: `^/api/v\d+/[a-z]+$`. The gateway handles 50,000 requests per second. You have two library choices: one using a DFA engine, one using backtracking.
+    You're building an API gateway that validates incoming URLs against an allow-list pattern: `^/api/v\d+/[a-z]+$`. The gateway handles 50,000 requests per second. You have two library choices: one using a DFA engine, one using backtracking.
 
     Which do you choose and why?
 
-    ??? tip "Answer"
+    ??? tip "Solution"
 
-        **DFA engine.** The pattern contains no backreferences or complex lookaheads, so both engines produce correct results. But at 50,000 req/s, the guaranteed $O(n)$ DFA performance matters — and you eliminate the theoretical ReDoS risk if the pattern ever gets extended. The backtracking engine offers no benefit for this problem.
+        **DFA engine.** The pattern contains no backreferences or lookaround, so both engines produce correct results. At 50,000 requests per second, the linear-time guarantee matters, and it removes the ReDoS risk if the pattern ever gets extended. The backtracking engine offers no benefit for this problem.
 
 ??? question "Practice Problem 2: Identify the ReDoS Risk"
 
@@ -360,13 +364,13 @@ The formal model of regex engines is relevant in security-focused interviews and
 
     c. `^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`
 
-    ??? tip "Answer"
+    ??? tip "Solution"
 
-        **b.** `^(a|aa)+$` is vulnerable. At each position the engine can match `a` or `aa` — two choices per character. Against `aaaa...x` (many a's, ending in something that fails `$`), the engine backtracks through $2^n$ combinations.
+        **b.** <code>^(a&#124;aa)+$</code> is vulnerable. At each position the engine can match `a` or `aa`, so a run of a's can be split in exponentially many ways (the count grows like the Fibonacci numbers). Against `aaaa...x` (many a's, ending in something that fails `$`), the engine tries every split; in Python, each two extra a's roughly multiply the time by 2.6.
 
-        **a.** `^\d+$` is safe — single quantifier, no choice points.
+        **a.** `^\d+$` is safe: a single quantifier, no choice points.
 
-        **c.** The email regex has potential: the `[a-zA-Z0-9.-]+` component repeated over the domain can backtrack on adversarial input without the `@`. In practice, the literal `@` and anchors limit the damage — but this class of pattern is why some systems replace regex email validation with a simple contains-`@` check.
+        **c.** The email regex is *not* exponential. Its quantified pieces are separated by literals (`@` and `\.`) that pin down most choices, and with the `^` anchor Python matches adversarial input in linear time. Its domain and top-level-domain pieces do overlap, so the cost is polynomial in bad cases: searched *without* the `^` anchor, an 8,000-character string with no `@` took about 0.12 seconds in Python, and each doubling of the length quadrupled the time. That's quadratic, not exponential, but quadratic was enough for Cloudflare.
 
 ??? question "Practice Problem 3: Regular or Not?"
 
@@ -378,21 +382,21 @@ The formal model of regex engines is relevant in security-focused interviews and
 
     c. "All valid IPv4 addresses (four octets 0–255)"
 
-    ??? tip "Answer"
+    ??? tip "Solution"
 
-        **a. Regular.** Divisibility by 3 can be tracked with three states (remainder 0, 1, 2) — this is the exact binary divisibility FSM from the [Finite State Machines](finite_state_machines.md) article. No unbounded memory needed.
+        **a. Regular.** The count of `0`s modulo 3 can be tracked with three states (remainder 0, 1, 2), the same remainder idea as the binary-divisibility machine in [Finite State Machines](finite_state_machines.md). No unbounded memory is needed.
 
-        **b. Not regular.** Matching `ww` requires remembering the exact string `w`, which could be arbitrarily long. This is the same class of problem as backreferences — no FSM can solve it.
+        **b. Not regular.** Matching `ww` requires remembering the exact string `w`, which could be arbitrarily long. This is the same class of problem as backreferences, and no FSM can solve it.
 
-        **c. Technically regular**, but barely. Each octet is bounded (0–255), so you can write a finite regex for it. In practice, the pattern (`(?:25[0-5]|2[0-4]\d|[01]?\d\d?)` per octet) is complex enough that parsing and range-checking in code is more readable and maintainable.
+        **c. Regular.** Every finite language is regular, and each octet is bounded (0–255), so a finite regex exists. Each octet is bounded (0–255), so you can write a finite regex for it. In practice, the pattern (`(?:25[0-5]|2[0-4]\d|[01]?\d\d?)` per octet) is complex enough that parsing and range-checking in code is more readable and maintainable.
 
 ## Key Takeaways
 
 | Concept | What to Remember |
 |:--------|:-----------------|
-| Thompson's construction | Every regex compiles to an NFA; each operator maps to a small NFA fragment |
-| DFA engines | $O(n)$ always; no backreferences (`re2`, Rust `regex`, Go `regexp`) |
-| NFA/backtracking engines | Flexible, supports `\1`; can be exponential (Python `re`, JS, Java) |
+| Thompson's construction | Every regular expression compiles to an NFA; each operator maps to a small NFA fragment |
+| DFA engines | Linear time always; no backreferences or lookaround (RE2, Rust `regex`, Go `regexp`) |
+| Backtracking engines | Flexible, supports `\1` and lookaround; can be exponential (Python `re`, JS, Java) |
 | Catastrophic backtracking | Nested quantifiers → exponential choice points → ReDoS |
 | Backreferences are non-regular | `\1` requires unbounded memory; no DFA can support it |
 | Lookahead/lookbehind | Zero-width assertions; variable-length lookbehind is engine-specific |
@@ -400,7 +404,8 @@ The formal model of regex engines is relevant in security-focused interviews and
 
 ## What's Next
 
-That's the theory. If you're following the [Debugging With Nothing But a Terminal](https://bradpenney.io/pathways/nothing-but-a-terminal) pathway, the next step is **[Seeing API Traffic: curl -v and the Network Tab](https://tools.bradpenney.io/essentials/web/inspecting_http_traffic/)** on the Dev Tools site — back in the terminal, the next stop in an incident isn't more regex, it's reading the actual request and response on the wire.
+- **[How Parsers Work](how_parsers_work.md)** — the tool for everything past the regular-language boundary: grammars, the stack, and how nested structure becomes a tree.
+- **[Seeing API Traffic: curl -v and the Network Tab](https://tools.bradpenney.io/essentials/web/inspecting_http_traffic/)** — back in the terminal: reading the actual request and response on the wire.
 
 ## Further Reading
 
@@ -412,9 +417,9 @@ That's the theory. If you're following the [Debugging With Nothing But a Termina
 
 **External**
 
-- [*Regular Expression Matching Can Be Simple And Fast*](https://swtch.com/~rsc/regexp/regexp1.html) by Russ Cox — the technical argument for DFA engines and why `re2` exists
+- [*Regular Expression Matching Can Be Simple And Fast*](https://swtch.com/~rsc/regexp/regexp1.html) by Russ Cox — the technical argument for automaton engines and why RE2 exists
 - [Cloudflare Outage Post-Mortem](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/) — the 2019 ReDoS incident, explained in detail by Cloudflare's engineering team
 
 ---
 
-Regular expressions look like a simple text-processing tool. They are — until a pattern interacts with the backtracking engine on adversarial input, or until you try to match a structure that requires counting or nesting. The backtracking model makes them dangerous in one direction; the regular language boundary makes them wrong in another. Knowing which category your problem falls into is what separates engineers who reach for regex reflexively from engineers who reach for it deliberately.
+Regular expressions look like a simple text-processing tool, and they are, until a pattern meets the backtracking engine on adversarial input, or until the job requires counting or nesting. The backtracking model makes them dangerous in one direction; the regular language boundary makes them wrong in another. Knowing which category your problem falls into is what separates engineers who reach for regex reflexively from engineers who reach for it deliberately.
