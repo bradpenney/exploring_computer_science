@@ -22,7 +22,7 @@ description: "How parsers turn raw text into trees: lexing, grammars, recursive 
 
         [Start the deep dive →](../essentials/regular_expressions.md)
 
-    -   :material-console: __Debugging With Nothing But a Terminal__ — step 8 of 20
+    -   :material-console: __Debugging With Nothing But a Terminal__ — step 8 of 19
 
         ---
 

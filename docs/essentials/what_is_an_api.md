@@ -15,7 +15,7 @@ description: "An API is a contract, not a tool. Learn what an API really is, why
 
     <div class="grid cards" markdown>
 
-    -   :material-web: __How APIs Actually Work__ — step 1 of 11
+    -   :material-web: __How APIs Actually Work__ — step 1 of 10
 
         ---
 

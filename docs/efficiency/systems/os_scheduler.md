@@ -23,7 +23,7 @@ description: "Thousands of threads, a handful of cores: how the Linux scheduler 
 
         [Start the deep dive →](operating_system_basics.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 6 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 6 of 16
 
         ---
 

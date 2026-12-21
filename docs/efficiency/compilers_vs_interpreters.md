@@ -23,7 +23,7 @@ description: "What compilers, interpreters, bytecode VMs, and JIT compilers actu
 
         [Start the deep dive →](../essentials/regular_expressions.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 2 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 2 of 16
 
         ---
 

@@ -23,7 +23,7 @@ description: "HTTP servers keep no memory between requests. Why statelessness ex
 
         [Start the deep dive →](client_server_request_response.md)
 
-    -   :material-web: __How APIs Actually Work__ — step 4 of 11
+    -   :material-web: __How APIs Actually Work__ — step 4 of 10
 
         ---
 

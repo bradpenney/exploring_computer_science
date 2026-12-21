@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "how-programs-actually-run",
+    "title": "How Programs Actually Run",
+    "icon": ":material-cpu-64-bit:",
+    "steps": [
+      {
+        "title": "What Actually Happens When Your Code Runs",
+        "path": "essentials/cpu_and_machine_code.md"
+      },
+      {
+        "title": "The Stack, the Heap, and Virtual Memory",
+        "path": "essentials/stack_heap_virtual_memory.md"
+      }
+    ]
+  },
+  {
+    "slug": "languages-parsing",
+    "title": "Languages & Parsing",
+    "icon": ":material-file-tree:",
+    "steps": [
+      {
+        "title": "Regular Expressions: The Complete Syntax Reference",
+        "path": "essentials/regular_expressions.md"
+      },
+      {
+        "title": "Finite State Machines (FSMs)",
+        "path": "efficiency/finite_state_machines.md"
+      },
+      {
+        "title": "Regular Expressions: The Formal Model",
+        "path": "efficiency/regular_expressions.md"
+      },
+      {
+        "title": "How Parsers Work",
+        "path": "efficiency/how_parsers_work.md"
+      },
+      {
+        "title": "Compilers vs. Interpreters",
+        "path": "efficiency/compilers_vs_interpreters.md"
+      }
+    ]
+  },
+  {
+    "slug": "operating-systems",
+    "title": "Operating Systems",
+    "icon": ":material-desktop-classic:",
+    "steps": [
+      {
+        "title": "Operating System Basics",
+        "path": "efficiency/systems/operating_system_basics.md"
+      },
+      {
+        "title": "Processes & Threads",
+        "path": "efficiency/systems/processes_and_threads.md"
+      },
+      {
+        "title": "How the OS Scheduler Actually Decides",
+        "path": "efficiency/systems/os_scheduler.md"
+      },
+      {
+        "title": "x86, ARM, and RISC-V",
+        "path": "efficiency/systems/x86_arm_risc.md"
+      }
+    ]
+  },
+  {
+    "slug": "web-apis",
+    "title": "Web & APIs",
+    "icon": ":material-web:",
+    "steps": [
+      {
+        "title": "Client and Server: The Request/Response Lifecycle",
+        "path": "efficiency/web/client_server_request_response.md"
+      },
+      {
+        "title": "Why HTTP APIs Forget You: Statelessness",
+        "path": "efficiency/web/http_statelessness.md"
+      },
+      {
+        "title": "Anatomy of an HTTP Request and Response",
+        "path": "efficiency/web/anatomy_of_request_response.md"
+      },
+      {
+        "title": "Authentication vs Authorization in APIs",
+        "path": "efficiency/web/authentication_vs_authorization.md"
+      }
+    ]
+  }
+]

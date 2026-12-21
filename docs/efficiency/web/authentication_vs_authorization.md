@@ -23,7 +23,7 @@ description: "Who the caller is versus what the caller may do, and where each ch
 
         [Start the deep dive →](client_server_request_response.md)
 
-    -   :material-web: __How APIs Actually Work__ — step 7 of 11
+    -   :material-web: __How APIs Actually Work__ — step 7 of 10
 
         ---
 

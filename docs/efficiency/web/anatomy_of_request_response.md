@@ -23,7 +23,7 @@ description: "Methods, paths, headers, bodies, and status codes: the parts of ev
 
         [Start the deep dive →](client_server_request_response.md)
 
-    -   :material-web: __How APIs Actually Work__ — step 5 of 11
+    -   :material-web: __How APIs Actually Work__ — step 5 of 10
 
         ---
 

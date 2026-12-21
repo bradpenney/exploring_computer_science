@@ -23,7 +23,7 @@ description: "On one core, a concurrent program never runs two things at once; t
 
         [Start the deep dive →](operating_system_basics.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 5 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 5 of 16
 
         ---
 

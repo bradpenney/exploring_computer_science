@@ -23,7 +23,7 @@ description: "User programs never touch the disk, the network, or another proces
 
         [Start the deep dive →](operating_system_basics.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 4 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 4 of 16
 
         ---
 

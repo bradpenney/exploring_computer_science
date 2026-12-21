@@ -23,7 +23,7 @@ description: "Every process sees a private, continuous address space. How virtua
 
         [Start the deep dive →](cpu_and_machine_code.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 3 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 3 of 16
 
         ---
 

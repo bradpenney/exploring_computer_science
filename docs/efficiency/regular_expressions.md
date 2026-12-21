@@ -18,11 +18,11 @@ description: How regex engines compile patterns to automata, why backtracking ca
 
         ---
 
-        ← [Finite State Machines](finite_state_machines.md) · **you are here** · [How Parsers Work](how_parsers_work.md) →
+        ← [Finite State Machines (FSMs)](finite_state_machines.md) · **you are here** · [How Parsers Work](how_parsers_work.md) →
 
         [Start the deep dive →](../essentials/regular_expressions.md)
 
-    -   :material-console: __Debugging With Nothing But a Terminal__ — step 6 of 20
+    -   :material-console: __Debugging With Nothing But a Terminal__ — step 6 of 19
 
         ---
 

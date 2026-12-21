@@ -23,7 +23,7 @@ description: "Trace what happens between an HTTP request and its response: who i
 
         [Start the deep dive →](client_server_request_response.md)
 
-    -   :material-web: __How APIs Actually Work__ — step 2 of 11
+    -   :material-web: __How APIs Actually Work__ — step 2 of 10
 
         ---
 

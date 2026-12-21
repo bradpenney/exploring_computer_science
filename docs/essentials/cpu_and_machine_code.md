@@ -23,7 +23,7 @@ description: "CPUs never run Python or Go source; they run machine code. The fet
 
         [Start the deep dive →](cpu_and_machine_code.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 1 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 1 of 16
 
         ---
 
