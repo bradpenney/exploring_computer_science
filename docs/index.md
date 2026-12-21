@@ -78,13 +78,7 @@ It assumes programming experience, not a CS degree. **The theory is what it adds
 
 ## Part of the BradPenney.io Network
 
-This site is one of a family of technical learning sites, each covering its own layer:
-
-- **[Exploring Linux](https://linux.bradpenney.io)** — Linux commands and system administration
-- **[Exploring Kubernetes](https://k8s.bradpenney.io)** — Kubernetes for platform engineers
-- **[Exploring Python](https://python.bradpenney.io)** — Python automation and scripting
-- **[Exploring Software Development Tools](https://tools.bradpenney.io)** — Git, tmux, vim, and developer tooling
-- **[Exploring Networking](https://networking.bradpenney.io)** — DNS, TLS, load balancers, and the network under every service
+--8<-- "snippets/network.md"
 
 **How they connect:** CS + Python explains why code performs the way it does; CS + Tools explains the theory behind `grep` (regex), `git` (directed acyclic graphs), and parsers; CS + Networking grounds the protocols in the Web & APIs articles.
 
