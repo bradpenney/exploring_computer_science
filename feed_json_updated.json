@@ -1,0 +1,236 @@
+{
+    "version": "https://jsonfeed.org/version/1.1",
+    "title": "Exploring Computer Science",
+    "home_page_url": "https://cs.bradpenney.io/",
+    "feed_url": "https://cs.bradpenney.io/feed_json_updated.json",
+    "description": "The CS theory behind the production code you write.",
+    "icon": "https://cs.bradpenney.io/images/exploring_computer_science.png",
+    "authors": [
+        {
+            "name": "Brad Penney"
+        }
+    ],
+    "language": "en",
+    "items": [
+        {
+            "id": "https://cs.bradpenney.io/",
+            "url": "https://cs.bradpenney.io/",
+            "title": "Home",
+            "content_html": "The CS theory behind the production code you write. Big-O, data structures, algorithms, and computational theory for back-end and platform engineers.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2025-11-17T22:10:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/compilers_vs_interpreters/",
+            "url": "https://cs.bradpenney.io/efficiency/compilers_vs_interpreters/",
+            "title": "Compilers vs. Interpreters",
+            "content_html": "What compilers, interpreters, bytecode VMs, and JIT compilers actually do, and how that choice shapes build times, error timing, and deployment.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2025-12-22T22:21:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/computational_thinking/",
+            "url": "https://cs.bradpenney.io/efficiency/computational_thinking/",
+            "title": "Computational Thinking",
+            "content_html": "The four skills of computational thinking (decomposition, pattern recognition, abstraction, algorithm design) and how each shapes production code.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2025-12-22T22:21:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/finite_state_machines/",
+            "url": "https://cs.bradpenney.io/efficiency/finite_state_machines/",
+            "title": "Finite State Machines",
+            "content_html": "Finite state machines (FSMs): the formal model behind TCP connection states, regex engines, lexers, and order lifecycles, and the limit of what they can recognize.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2025-11-21T22:09:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/how_parsers_work/",
+            "url": "https://cs.bradpenney.io/efficiency/how_parsers_work/",
+            "title": "How Parsers Work",
+            "content_html": "How parsers turn raw text into trees: lexing, grammars, recursive descent, ASTs, and why the parse boundary matters for SQL injection.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2025-12-22T22:21:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/lists_recursive_structure/",
+            "url": "https://cs.bradpenney.io/efficiency/lists_recursive_structure/",
+            "title": "Lists as Recursive Structures",
+            "content_html": "How CS theory defines a list recursively with cons and null, why list operations follow a recursive template, and how fold underlies map, filter, and reduce.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-02-27T08:27:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/overview/",
+            "url": "https://cs.bradpenney.io/efficiency/overview/",
+            "title": "Overview",
+            "content_html": "Beyond the fundamentals: how parsers and compilers work, what the OS scheduler decides, and the protocols and cryptography behind every API call.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-07-30T11:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/regular_expressions/",
+            "url": "https://cs.bradpenney.io/efficiency/regular_expressions/",
+            "title": "Regular Expressions - The Formal Model",
+            "content_html": "How regex engines compile patterns to automata, why backtracking causes production outages, and what regular expressions fundamentally cannot match.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2025-11-21T22:09:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/security/public_key_cryptography/",
+            "url": "https://cs.bradpenney.io/efficiency/security/public_key_cryptography/",
+            "title": "Public-Key Cryptography: How Strangers Share Secrets",
+            "content_html": "How do two machines agree on an encryption key while attackers watch every packet? The asymmetric crypto under TLS, SSH, and JWTs, minus the heavy math.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-07-09T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/systems/operating_system_basics/",
+            "url": "https://cs.bradpenney.io/efficiency/systems/operating_system_basics/",
+            "title": "Operating System Basics",
+            "content_html": "User programs never touch the disk, the network, or another process directly; they ask the kernel through a system call. The CPU privilege boundary that enforces it.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-07-26T09:30:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/systems/os_scheduler/",
+            "url": "https://cs.bradpenney.io/efficiency/systems/os_scheduler/",
+            "title": "How the OS Scheduler Actually Decides",
+            "content_html": "Thousands of threads, a handful of cores: how the Linux scheduler picks who runs next, what nice actually changes, and why CPU limits throttle.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-07-26T10:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/systems/processes_and_threads/",
+            "url": "https://cs.bradpenney.io/efficiency/systems/processes_and_threads/",
+            "title": "Processes & Threads",
+            "content_html": "On one core, a concurrent program never runs two things at once; the kernel switches between them. Processes, threads, context switches, and what each costs.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-07-26T09:45:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/systems/x86_arm_risc/",
+            "url": "https://cs.bradpenney.io/efficiency/systems/x86_arm_risc/",
+            "title": "x86, ARM, and RISC-V",
+            "content_html": "Why one program ships as separate x86-64 and ARM64 builds, why an image built on an Apple Silicon laptop fails in x86 CI, and what RISC-V changes.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-07-28T09:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/web/anatomy_of_request_response/",
+            "url": "https://cs.bradpenney.io/efficiency/web/anatomy_of_request_response/",
+            "title": "Anatomy of an HTTP Request and Response",
+            "content_html": "Methods, paths, headers, bodies, and status codes: the parts of every HTTP exchange, and how they spell out the contract an API promises.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-06-21T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/web/authentication_vs_authorization/",
+            "url": "https://cs.bradpenney.io/efficiency/web/authentication_vs_authorization/",
+            "title": "Authentication vs Authorization in APIs",
+            "content_html": "Who the caller is versus what the caller may do, and where each check happens: the model behind API keys, sessions, tokens, 401, and 403.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-06-21T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/web/client_server_request_response/",
+            "url": "https://cs.bradpenney.io/efficiency/web/client_server_request_response/",
+            "title": "Client and Server: The Request/Response Lifecycle",
+            "content_html": "Trace what happens between an HTTP request and its response: who initiates, who does the work, where state lives, and why the front-end/back-end split blurs.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-06-21T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/efficiency/web/http_statelessness/",
+            "url": "https://cs.bradpenney.io/efficiency/web/http_statelessness/",
+            "title": "Why HTTP APIs Forget You: Statelessness",
+            "content_html": "HTTP servers keep no memory between requests. Why statelessness exists, what it costs, and how sessions and tokens put the memory back.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-06-21T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/essentials/big_o_notation/",
+            "url": "https://cs.bradpenney.io/essentials/big_o_notation/",
+            "title": "Big-O Notation",
+            "content_html": "Understand Big-O notation for software engineers. Learn how to identify O(n\u00b2), O(n log n), O(n) complexities and optimize your code for production.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-02-22T16:03:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/essentials/cpu_and_machine_code/",
+            "url": "https://cs.bradpenney.io/essentials/cpu_and_machine_code/",
+            "title": "What Actually Happens When Your Code Runs",
+            "content_html": "CPUs never run Python or Go source; they run machine code. The fetch-decode-execute cycle, registers, and real disassembly from six languages.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-07-26T09:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://cs.bradpenney.io/essentials/overview/",
+            "url": "https://cs.bradpenney.io/essentials/overview/",
+            "title": "Overview",
+            "content_html": "The CS foundations behind everyday engineering: Big-O, type systems, recursion, trees, regex, and what actually happens when code runs.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:50-04:00",
+            "date_published": "2026-07-30T11:00:00-03:00",
+            "authors": [],
+            "tags": []
+        }
+    ]
+}

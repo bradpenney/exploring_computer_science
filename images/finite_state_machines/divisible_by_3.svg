@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A three-state machine that accepts binary numbers divisible by 3. Each state is the remainder of the bits read so far: S0 is remainder 0 and the accepting state, S1 remainder 1, S2 remainder 2. Reading bit b takes remainder r to (2r + b) mod 3: S0 stays on 0 and goes to S1 on 1; S1 goes to S2 on 0 and back to S0 on 1; S2 goes to S1 on 0 and stays on 1. Reading 110, which is 6, visits S0, S1, S0, S0 and is accepted; reading 111, which is 7, ends in S1 and is rejected.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Divisible by 3: each state is the remainder of the bits read so far</text>
+<path d="M200.8,173.8 C149.2,125.6 290.8,125.6 243.0,166.7" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="220.0" y="118.6" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">0</text>
+<path d="M660.8,173.8 C609.2,125.6 750.8,125.6 703.0,166.7" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="680.0" y="118.6" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">1</text>
+<path d="M258.2,195.1 Q335.0,165.0 404.4,192.1" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="333.1" y="169.1" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">1</text>
+<path d="M411.8,224.9 Q335.0,255.0 265.6,227.9" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="336.9" y="258.9" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">1</text>
+<path d="M488.2,195.1 Q565.0,165.0 634.4,192.1" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="563.1" y="169.1" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">0</text>
+<path d="M641.8,224.9 Q565.0,255.0 495.6,227.9" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="566.9" y="258.9" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">0</text>
+<circle cx="220" cy="210" r="45" fill="none" stroke="#48bb78" stroke-width="2.5"/>
+<ellipse cx="220" cy="254.0" rx="34.2" ry="8.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="220" cy="210" r="38" fill="#276642" stroke="#48bb78" stroke-width="2.5"/>
+<circle cx="220" cy="210" r="38" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="220.0" y="215.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S0</text>
+<ellipse cx="450" cy="254.0" rx="34.2" ry="8.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="450" cy="210" r="38" fill="#24547b" stroke="#4299e1" stroke-width="2.5"/>
+<circle cx="450" cy="210" r="38" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="215.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S1</text>
+<ellipse cx="680" cy="254.0" rx="34.2" ry="8.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="680" cy="210" r="38" fill="#574380" stroke="#9f7aea" stroke-width="2.5"/>
+<circle cx="680" cy="210" r="38" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="680.0" y="215.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S2</text>
+<line x1="110.0" y1="210.0" x2="172.0" y2="210.0" stroke="#a0aec0" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="104.0" y="202.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">start</text>
+<text x="220.0" y="312.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">remainder 0 · accept</text>
+<text x="450.0" y="312.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">remainder 1</text>
+<text x="680.0" y="312.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">remainder 2</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="345.0" font-size="13" fill="#fbbf24" text-anchor="middle" font-weight="normal">reading bit b:  r → (2r + b) mod 3</text>
+<rect x="224.0" y="384" width="52" height="30" rx="15" fill="#1d4465" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="250.0" y="404.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S0</text>
+<line x1="279.0" y1="399.0" x2="299.6" y2="399.0" stroke="#a0aec0" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="293.0" y="391.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="bold">1</text>
+<rect x="304.6" y="384" width="52" height="30" rx="15" fill="#1d4465" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="330.6" y="404.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S1</text>
+<line x1="359.6" y1="399.0" x2="380.2" y2="399.0" stroke="#a0aec0" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="373.6" y="391.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="bold">1</text>
+<rect x="385.2" y="384" width="52" height="30" rx="15" fill="#1d4465" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="411.2" y="404.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S0</text>
+<line x1="440.2" y1="399.0" x2="460.8" y2="399.0" stroke="#a0aec0" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="454.2" y="391.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="bold">0</text>
+<rect x="465.8" y="384" width="52" height="30" rx="15" fill="#205435" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="491.8" y="404.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S0</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="70.0" y="404.0" font-size="13" fill="#e6e6e6" text-anchor="start" font-weight="bold">110 = 6</text>
+<text x="640.0" y="404.0" font-size="12" fill="#48bb78" text-anchor="start" font-weight="bold">accepted</text>
+<rect x="224.0" y="432" width="52" height="30" rx="15" fill="#1d4465" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="250.0" y="452.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S0</text>
+<line x1="279.0" y1="447.0" x2="299.6" y2="447.0" stroke="#a0aec0" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="293.0" y="439.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="bold">1</text>
+<rect x="304.6" y="432" width="52" height="30" rx="15" fill="#1d4465" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="330.6" y="452.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S1</text>
+<line x1="359.6" y1="447.0" x2="380.2" y2="447.0" stroke="#a0aec0" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="373.6" y="439.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="bold">1</text>
+<rect x="385.2" y="432" width="52" height="30" rx="15" fill="#1d4465" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="411.2" y="452.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S0</text>
+<line x1="440.2" y1="447.0" x2="460.8" y2="447.0" stroke="#a0aec0" stroke-width="2" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="454.2" y="439.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="bold">1</text>
+<rect x="465.8" y="432" width="52" height="30" rx="15" fill="#1d4465" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="491.8" y="452.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="bold">S1</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="70.0" y="452.0" font-size="13" fill="#e6e6e6" text-anchor="start" font-weight="bold">111 = 7</text>
+<text x="640.0" y="452.0" font-size="12" fill="#fc8181" text-anchor="start" font-weight="bold">rejected: remainder 1</text>
+</svg>

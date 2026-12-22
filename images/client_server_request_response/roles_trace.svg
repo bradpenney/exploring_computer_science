@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>One request traced across four actors: the browser, your API, the database and a payments service. 1, the browser sends GET /orders/88 to your API, which authenticates and authorizes it: your API is the server to the browser. 2 and 3, your API queries the database for order 88 and gets the row. 4 and 5, your API calls GET /charges/xyz on the payments service and gets the charge status: now your API is the client. 6, your API answers the browser with 200 OK and JSON, and the browser renders the order.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Client and server are roles, not machines: your API plays both in one request</text>
+<rect x="40" y="75" width="160" height="40" rx="10" fill="#4299e1" fill-opacity="0.15" stroke="#4299e1" stroke-width="2"/>
+<text x="120.0" y="100.0" font-size="13" fill="#4299e1" text-anchor="middle" font-weight="bold">Browser</text>
+<line x1="120" y1="117" x2="120" y2="455" stroke="#4299e1" stroke-opacity="0.4" stroke-dasharray="4 5"/>
+<rect x="280" y="75" width="160" height="40" rx="10" fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-width="2"/>
+<text x="360.0" y="100.0" font-size="13" fill="#f59e0b" text-anchor="middle" font-weight="bold">Your API</text>
+<line x1="360" y1="117" x2="360" y2="455" stroke="#f59e0b" stroke-opacity="0.4" stroke-dasharray="4 5"/>
+<rect x="520" y="75" width="160" height="40" rx="10" fill="#9f7aea" fill-opacity="0.15" stroke="#9f7aea" stroke-width="2"/>
+<text x="600.0" y="100.0" font-size="13" fill="#9f7aea" text-anchor="middle" font-weight="bold">Database</text>
+<line x1="600" y1="117" x2="600" y2="455" stroke="#9f7aea" stroke-opacity="0.4" stroke-dasharray="4 5"/>
+<rect x="710" y="75" width="160" height="40" rx="10" fill="#38b2ac" fill-opacity="0.15" stroke="#38b2ac" stroke-width="2"/>
+<text x="790.0" y="100.0" font-size="13" fill="#38b2ac" text-anchor="middle" font-weight="bold">Payments service</text>
+<line x1="790" y1="117" x2="790" y2="455" stroke="#38b2ac" stroke-opacity="0.4" stroke-dasharray="4 5"/>
+<line x1="126.0" y1="150.0" x2="352.0" y2="150.0" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="240.0" y="142.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">1 · GET /orders/88</text>
+<line x1="366.0" y1="210.0" x2="592.0" y2="210.0" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="480.0" y="202.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">2 · query order 88</text>
+<line x1="594.0" y1="245.0" x2="368.0" y2="245.0" stroke="#9f7aea" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="480.0" y="237.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">3 · order row</text>
+<line x1="366.0" y1="305.0" x2="782.0" y2="305.0" stroke="#38b2ac" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="575.0" y="297.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">4 · GET /charges/xyz</text>
+<line x1="784.0" y1="340.0" x2="368.0" y2="340.0" stroke="#38b2ac" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="575.0" y="332.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">5 · charge status</text>
+<line x1="354.0" y1="400.0" x2="128.0" y2="400.0" stroke="#48bb78" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="240.0" y="392.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">6 · 200 OK + JSON</text>
+<rect x="195" y="165" width="150" height="28" rx="10" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="2"/>
+<text x="270.0" y="184.0" font-size="10" fill="#fbbf24" text-anchor="middle" font-weight="bold">SERVER to the browser</text>
+<rect x="205" y="288" width="140" height="28" rx="10" fill="#38b2ac" fill-opacity="0.12" stroke="#38b2ac" stroke-width="2"/>
+<text x="275.0" y="307.0" font-size="10" fill="#38b2ac" text-anchor="middle" font-weight="bold">CLIENT to payments</text>
+<text x="360.0" y="170.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal"></text>
+<text x="120.0" y="430.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">render the order</text>
+<text x="372.0" y="180.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">authenticate, authorize</text>
+</svg>
