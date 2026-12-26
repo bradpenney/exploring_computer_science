@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>One line of code, x = 2 + 3 * 4, through all three stages. The lexer turns the characters into a flat list of tokens: IDENTIFIER x, EQUALS, NUMBER 2, PLUS, NUMBER 3, STAR, NUMBER 4. The parser turns the tokens into a tree: = at the root with x and +; + with 2 and *; * with 3 and 4. Because * sits deeper than +, it is evaluated first, and the interpreter produces x = 14.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">One line of code through all three stages</text>
+<text x="105.0" y="100.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="bold">Source code</text>
+<text x="330.0" y="100.0" font-size="14" fill="#4299e1" text-anchor="middle" font-weight="bold">Tokens</text>
+<text x="550.0" y="100.0" font-size="14" fill="#9f7aea" text-anchor="middle" font-weight="bold">Parse tree / AST</text>
+<text x="835.0" y="100.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="bold">Result</text>
+<rect x="30" y="205" width="150" height="50" rx="10" fill="#1a202c" fill-opacity="0.85" stroke="#718096" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="105.0" y="236.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">x = 2 + 3 * 4</text>
+<text x="105.0" y="280.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">just characters</text>
+<line x1="184.0" y1="230.0" x2="248.0" y2="230.0" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="216.0" y="212.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="bold">1 · Lexer</text>
+<rect x="255" y="150" width="150" height="32" rx="8" fill="#1d4465" stroke="#4299e1"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="265.0" y="171.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">IDENTIFIER</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="395.0" y="171.0" font-size="13" fill="#fbbf24" text-anchor="end" font-weight="bold">x</text>
+<rect x="255" y="192" width="150" height="32" rx="8" fill="#1d4465" stroke="#4299e1"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="265.0" y="213.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">EQUALS</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="395.0" y="213.0" font-size="13" fill="#fbbf24" text-anchor="end" font-weight="bold">=</text>
+<rect x="255" y="234" width="150" height="32" rx="8" fill="#1d4465" stroke="#4299e1"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="265.0" y="255.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">NUMBER</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="395.0" y="255.0" font-size="13" fill="#fbbf24" text-anchor="end" font-weight="bold">2</text>
+<rect x="255" y="276" width="150" height="32" rx="8" fill="#1d4465" stroke="#4299e1"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="265.0" y="297.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">PLUS</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="395.0" y="297.0" font-size="13" fill="#fbbf24" text-anchor="end" font-weight="bold">+</text>
+<rect x="255" y="318" width="150" height="32" rx="8" fill="#1d4465" stroke="#4299e1"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="265.0" y="339.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">NUMBER</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="395.0" y="339.0" font-size="13" fill="#fbbf24" text-anchor="end" font-weight="bold">3</text>
+<rect x="255" y="360" width="150" height="32" rx="8" fill="#1d4465" stroke="#4299e1"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="265.0" y="381.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">STAR</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="395.0" y="381.0" font-size="13" fill="#fbbf24" text-anchor="end" font-weight="bold">*</text>
+<rect x="255" y="402" width="150" height="32" rx="8" fill="#1d4465" stroke="#4299e1"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="265.0" y="423.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">NUMBER</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="395.0" y="423.0" font-size="13" fill="#fbbf24" text-anchor="end" font-weight="bold">4</text>
+<text x="330.0" y="462.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">flat: no structure yet</text>
+<line x1="410.0" y1="300.0" x2="462.0" y2="300.0" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="436.0" y="282.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="bold">2 · Parser</text>
+<line x1="550" y1="170" x2="485" y2="250" stroke="#9f7aea" stroke-width="2.5"/>
+<line x1="550" y1="170" x2="615" y2="250" stroke="#9f7aea" stroke-width="2.5"/>
+<line x1="615" y1="250" x2="560" y2="330" stroke="#9f7aea" stroke-width="2.5"/>
+<line x1="615" y1="250" x2="670" y2="330" stroke="#9f7aea" stroke-width="2.5"/>
+<line x1="670" y1="330" x2="625" y2="410" stroke="#9f7aea" stroke-width="2.5"/>
+<line x1="670" y1="330" x2="715" y2="410" stroke="#9f7aea" stroke-width="2.5"/>
+<ellipse cx="550" cy="196.0" rx="18.0" ry="4.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="550" cy="170" r="20" fill="#574380" stroke="#9f7aea" stroke-width="2.5"/>
+<circle cx="550" cy="170" r="20" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="550.0" y="175.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">=</text>
+<ellipse cx="485" cy="276.0" rx="18.0" ry="4.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="485" cy="250" r="20" fill="#1e615e" stroke="#38b2ac" stroke-width="2.5"/>
+<circle cx="485" cy="250" r="20" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="485.0" y="255.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">x</text>
+<ellipse cx="615" cy="276.0" rx="18.0" ry="4.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="615" cy="250" r="20" fill="#574380" stroke="#9f7aea" stroke-width="2.5"/>
+<circle cx="615" cy="250" r="20" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="615.0" y="255.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">+</text>
+<ellipse cx="560" cy="356.0" rx="18.0" ry="4.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="560" cy="330" r="20" fill="#1e615e" stroke="#38b2ac" stroke-width="2.5"/>
+<circle cx="560" cy="330" r="20" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="560.0" y="335.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">2</text>
+<ellipse cx="670" cy="356.0" rx="18.0" ry="4.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="670" cy="330" r="20" fill="#574380" stroke="#9f7aea" stroke-width="2.5"/>
+<circle cx="670" cy="330" r="20" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="670.0" y="335.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">*</text>
+<ellipse cx="625" cy="436.0" rx="18.0" ry="4.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="625" cy="410" r="20" fill="#1e615e" stroke="#38b2ac" stroke-width="2.5"/>
+<circle cx="625" cy="410" r="20" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="625.0" y="415.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">3</text>
+<ellipse cx="715" cy="436.0" rx="18.0" ry="4.4" fill="#000" fill-opacity="0.35"/>
+<circle cx="715" cy="410" r="20" fill="#1e615e" stroke="#38b2ac" stroke-width="2.5"/>
+<circle cx="715" cy="410" r="20" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="715.0" y="415.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">4</text>
+<text x="600.0" y="462.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">* sits deeper than +, so it runs first</text>
+<line x1="722.0" y1="300.0" x2="782.0" y2="300.0" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="752.0" y="282.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="bold">3 · Run</text>
+<rect x="790" y="275" width="90" height="50" rx="10" fill="#48bb78" fill-opacity="0.12" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="835.0" y="306.0" font-size="15" fill="#48bb78" text-anchor="middle" font-weight="bold">x = 14</text>
+<text x="835.0" y="350.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">3 * 4 first,</text>
+<text x="835.0" y="366.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">then 2 +</text>
+</svg>

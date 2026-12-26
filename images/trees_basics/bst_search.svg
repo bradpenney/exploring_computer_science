@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A binary search tree with root 50, children 30 and 70, and leaves 20, 40, 60 and 80. At every node, smaller values are on the left and larger on the right. Searching for 40: 40 is less than 50, go left; 40 is greater than 30, go right; found 40 in 3 comparisons. The whole right subtree, 70, 60 and 80, is never looked at.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="410" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Search for 40: one comparison per level, half the tree gone each time</text>
+<line x1="450" y1="120" x2="270" y2="230" stroke="#f59e0b" stroke-width="4"/>
+<line x1="450" y1="120" x2="630" y2="230" stroke="#718096" stroke-width="2.5"/>
+<line x1="270" y1="230" x2="180" y2="340" stroke="#718096" stroke-width="2.5"/>
+<line x1="270" y1="230" x2="360" y2="340" stroke="#f59e0b" stroke-width="4"/>
+<line x1="630" y1="230" x2="540" y2="340" stroke="#718096" stroke-width="2.5"/>
+<line x1="630" y1="230" x2="720" y2="340" stroke="#718096" stroke-width="2.5"/>
+<ellipse cx="450" cy="152.0" rx="23.4" ry="5.7" fill="#000" fill-opacity="0.35"/>
+<circle cx="450" cy="120" r="26" fill="#755619" stroke="#d69e2e" stroke-width="2.5"/>
+<circle cx="450" cy="120" r="26" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="125.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">50</text>
+<ellipse cx="270" cy="262.0" rx="23.4" ry="5.7" fill="#000" fill-opacity="0.35"/>
+<circle cx="270" cy="230" r="26" fill="#755619" stroke="#d69e2e" stroke-width="2.5"/>
+<circle cx="270" cy="230" r="26" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="270.0" y="235.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">30</text>
+<ellipse cx="630" cy="262.0" rx="23.4" ry="5.7" fill="#000" fill-opacity="0.35"/>
+<circle cx="630" cy="230" r="26" fill="#282e39" stroke="#4a5568" stroke-width="2.5"/>
+<circle cx="630" cy="230" r="26" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="630.0" y="235.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">70</text>
+<ellipse cx="180" cy="372.0" rx="23.4" ry="5.7" fill="#000" fill-opacity="0.35"/>
+<circle cx="180" cy="340" r="26" fill="#282e39" stroke="#4a5568" stroke-width="2.5"/>
+<circle cx="180" cy="340" r="26" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="180.0" y="345.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">20</text>
+<ellipse cx="360" cy="372.0" rx="23.4" ry="5.7" fill="#000" fill-opacity="0.35"/>
+<circle cx="360" cy="340" r="26" fill="#276642" stroke="#48bb78" stroke-width="2.5"/>
+<circle cx="360" cy="340" r="26" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="360.0" y="345.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">40</text>
+<ellipse cx="540" cy="372.0" rx="23.4" ry="5.7" fill="#000" fill-opacity="0.35"/>
+<circle cx="540" cy="340" r="26" fill="#282e39" stroke="#4a5568" stroke-width="2.5"/>
+<circle cx="540" cy="340" r="26" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="540.0" y="345.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">60</text>
+<ellipse cx="720" cy="372.0" rx="23.4" ry="5.7" fill="#000" fill-opacity="0.35"/>
+<circle cx="720" cy="340" r="26" fill="#282e39" stroke="#4a5568" stroke-width="2.5"/>
+<circle cx="720" cy="340" r="26" fill="url(#gloss)" fill-opacity="0.8"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="720.0" y="345.4" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">80</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="170.0" y="125.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">40 &lt; 50: go left</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="150.0" y="235.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">40 &gt; 30: go right</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="360.0" y="392.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="bold">found, 3 comparisons</text>
+<text x="630.0" y="400.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">never looked at</text>
+<rect x="490" y="195" width="280" height="180" rx="14" fill="#000" fill-opacity="0.25"/>
+<text x="450.0" y="84.0" font-size="12" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">left: smaller · right: larger, at every node</text>
+</svg>

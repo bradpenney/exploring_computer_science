@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A request with a credential passes two gates in order. Authentication asks who are you: with no or a bad credential it stops with 401 Unauthorized. Authorization asks may you do this: a known caller who is not allowed stops with 403 Forbidden. Past both gates, the server does the work and answers 200 or 201.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="370" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Two gates in order: who are you, then may you do this</text>
+<circle cx="90" cy="180" r="24" fill="url(#eball)"/>
+<text x="90.0" y="228.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">request with</text>
+<text x="90.0" y="243.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">a credential</text>
+<rect x="286" y="95" width="28" height="170" rx="6" fill="#275b87" stroke="#4299e1" stroke-width="2"/>
+<rect x="286" y="95" width="28" height="170" rx="6" fill="url(#gloss)"/>
+<text x="300.0" y="82.0" font-size="13" fill="#4299e1" text-anchor="middle" font-weight="bold">Authentication</text>
+<text x="324.0" y="160.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">Who are you?</text>
+<line x1="300.0" y1="268.0" x2="300.0" y2="312.0" stroke="#d69e2e" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="220" y="318" width="160" height="38" rx="10" fill="#d69e2e" fill-opacity="0.15" stroke="#d69e2e" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="300.0" y="342.0" font-size="12" fill="#d69e2e" text-anchor="middle" font-weight="bold">401 Unauthorized</text>
+<rect x="546" y="95" width="28" height="170" rx="6" fill="#275b87" stroke="#4299e1" stroke-width="2"/>
+<rect x="546" y="95" width="28" height="170" rx="6" fill="url(#gloss)"/>
+<text x="560.0" y="82.0" font-size="13" fill="#4299e1" text-anchor="middle" font-weight="bold">Authorization</text>
+<text x="584.0" y="160.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">May you do this?</text>
+<line x1="560.0" y1="268.0" x2="560.0" y2="312.0" stroke="#fc8181" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="480" y="318" width="160" height="38" rx="10" fill="#fc8181" fill-opacity="0.15" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="560.0" y="342.0" font-size="12" fill="#fc8181" text-anchor="middle" font-weight="bold">403 Forbidden</text>
+<text x="300.0" y="375.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">no or bad credential</text>
+<text x="560.0" y="375.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">known, but not allowed</text>
+<line x1="118.0" y1="180.0" x2="280.0" y2="180.0" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="318.0" y1="180.0" x2="540.0" y2="180.0" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="578.0" y1="180.0" x2="720.0" y2="180.0" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="730" y="155" width="130" height="50" rx="10" fill="#48bb78" fill-opacity="0.15" stroke="#48bb78" stroke-width="2"/>
+<text x="795.0" y="177.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="bold">do the work</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="795.0" y="195.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="normal">200 / 201</text>
+</svg>
