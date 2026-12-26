@@ -46,12 +46,6 @@ Three tiers, increasing in depth. Each has its own overview covering exactly wha
 
     CS for debugging and system design: parsers, compilers, operating systems, and the protocols behind every API call.
 
--   :material-target: **Mastery** *(in progress)*
-
-    ---
-
-    Will cover the deep theory of what computation can and can't do: information theory, formal languages, computability, and functional programming.
-
 </div>
 
 ## Deep Dives

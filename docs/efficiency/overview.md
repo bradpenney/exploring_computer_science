@@ -58,5 +58,3 @@ By the end of Efficiency you'll be able to:
 ## What's Next?
 
 Start with **[Computational Thinking](computational_thinking.md)**, the pattern every other article in this tier builds on.
-
-A Mastery tier is in progress. It will cover information theory, formal languages, functional programming, and computability theory, for readers who want the field's full depth.
